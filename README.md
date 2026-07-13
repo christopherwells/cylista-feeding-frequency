@@ -2,6 +2,8 @@
 
 Reproducible analysis and figures for the *Cylista elegans* feeding-frequency experiment (Wells & Harris).
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21342762.svg)](https://doi.org/10.5281/zenodo.21342762)
+
 ## Contents
 - `analysis.qmd` — the statistical analysis; reads `data/clean/` and reports every result. Render with `quarto render analysis.qmd`.
 - `make_figures.R` — the six publication figures, written to `figures/`. Run with `Rscript make_figures.R`.
@@ -12,6 +14,9 @@ The experimental unit is the container (5 polyps; 10 containers per feeding sche
 
 ## Software
 R 4.6.0 with tidyverse 2.0.0, lme4 2.0-1, glmmTMB 1.1.14, emmeans 2.0.3, survival 3.8-6, ggplot2 4.0.3 (and multcompView for the figure letters).
+
+## Cite
+Wells, C.D., Harris, L.G., 2026. Data and code for "Feeding frequency sets the rhythm of asexual reproduction in the sea anemone *Cylista elegans*." Zenodo. https://doi.org/10.5281/zenodo.21342762
 
 ## License
 Code is released under the MIT License; the data under CC-BY-4.0. See `LICENSE`.
