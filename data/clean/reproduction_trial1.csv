@@ -1,0 +1,1401 @@
+container,treatment,day,count,n_alive
+1,Unfed,1,0,5
+1,Unfed,2,0,4
+1,Unfed,3,0,4
+1,Unfed,4,0,4
+1,Unfed,5,2,4
+1,Unfed,6,0,3
+1,Unfed,7,0,3
+1,Unfed,8,0,3
+1,Unfed,9,0,3
+1,Unfed,10,0,3
+1,Unfed,11,0,3
+1,Unfed,12,0,3
+1,Unfed,13,0,3
+1,Unfed,14,0,3
+1,Unfed,15,0,3
+1,Unfed,16,0,3
+1,Unfed,17,0,3
+1,Unfed,18,0,3
+1,Unfed,19,0,3
+1,Unfed,20,0,2
+1,Unfed,21,0,2
+1,Unfed,22,0,2
+1,Unfed,23,2,2
+1,Unfed,24,0,2
+1,Unfed,25,0,2
+1,Unfed,26,0,2
+1,Unfed,27,0,2
+1,Unfed,28,0,2
+1,Unfed,29,0,2
+1,Unfed,30,0,2
+1,Unfed,31,0,2
+1,Unfed,32,1,2
+1,Unfed,33,0,2
+1,Unfed,34,0,2
+1,Unfed,35,0,2
+2,Every Fourth,1,0,5
+2,Every Fourth,2,1,5
+2,Every Fourth,3,0,5
+2,Every Fourth,4,0,5
+2,Every Fourth,5,0,5
+2,Every Fourth,6,1,5
+2,Every Fourth,7,2,5
+2,Every Fourth,8,0,5
+2,Every Fourth,9,0,5
+2,Every Fourth,10,0,5
+2,Every Fourth,11,1,5
+2,Every Fourth,12,2,5
+2,Every Fourth,13,0,5
+2,Every Fourth,14,2,5
+2,Every Fourth,15,2,5
+2,Every Fourth,16,0,5
+2,Every Fourth,17,0,5
+2,Every Fourth,18,0,5
+2,Every Fourth,19,4,5
+2,Every Fourth,20,3,5
+2,Every Fourth,21,0,5
+2,Every Fourth,22,1,5
+2,Every Fourth,23,1,5
+2,Every Fourth,24,0,5
+2,Every Fourth,25,0,5
+2,Every Fourth,26,2,5
+2,Every Fourth,27,5,5
+2,Every Fourth,28,1,5
+2,Every Fourth,29,0,5
+2,Every Fourth,30,1,5
+2,Every Fourth,31,4,5
+2,Every Fourth,32,1,5
+2,Every Fourth,33,0,5
+2,Every Fourth,34,0,5
+2,Every Fourth,35,0,5
+3,Daily,1,0,5
+3,Daily,2,0,5
+3,Daily,3,0,5
+3,Daily,4,0,5
+3,Daily,5,0,5
+3,Daily,6,0,5
+3,Daily,7,0,5
+3,Daily,8,1,5
+3,Daily,9,0,5
+3,Daily,10,0,5
+3,Daily,11,4,5
+3,Daily,12,0,5
+3,Daily,13,0,5
+3,Daily,14,0,5
+3,Daily,15,0,5
+3,Daily,16,0,5
+3,Daily,17,0,5
+3,Daily,18,2,5
+3,Daily,19,2,5
+3,Daily,20,2,5
+3,Daily,21,0,5
+3,Daily,22,1,5
+3,Daily,23,3,5
+3,Daily,24,0,5
+3,Daily,25,2,5
+3,Daily,26,0,5
+3,Daily,27,1,5
+3,Daily,28,0,5
+3,Daily,29,0,5
+3,Daily,30,0,5
+3,Daily,31,2,5
+3,Daily,32,1,5
+3,Daily,33,0,5
+3,Daily,34,0,5
+3,Daily,35,3,5
+4,Every Second,1,1,5
+4,Every Second,2,0,5
+4,Every Second,3,1,5
+4,Every Second,4,0,5
+4,Every Second,5,0,5
+4,Every Second,6,0,5
+4,Every Second,7,0,5
+4,Every Second,8,1,5
+4,Every Second,9,4,5
+4,Every Second,10,2,5
+4,Every Second,11,0,5
+4,Every Second,12,0,5
+4,Every Second,13,1,5
+4,Every Second,14,2,5
+4,Every Second,15,2,5
+4,Every Second,16,1,5
+4,Every Second,17,0,5
+4,Every Second,18,2,5
+4,Every Second,19,0,5
+4,Every Second,20,0,5
+4,Every Second,21,0,5
+4,Every Second,22,2,5
+4,Every Second,23,2,5
+4,Every Second,24,0,5
+4,Every Second,25,1,5
+4,Every Second,26,1,5
+4,Every Second,27,0,5
+4,Every Second,28,0,5
+4,Every Second,29,0,5
+4,Every Second,30,0,5
+4,Every Second,31,3,5
+4,Every Second,32,5,5
+4,Every Second,33,1,5
+4,Every Second,34,0,5
+4,Every Second,35,0,5
+5,Unfed,1,1,5
+5,Unfed,2,0,5
+5,Unfed,3,2,5
+5,Unfed,4,0,5
+5,Unfed,5,0,5
+5,Unfed,6,1,5
+5,Unfed,7,1,4
+5,Unfed,8,1,4
+5,Unfed,9,3,4
+5,Unfed,10,2,4
+5,Unfed,11,2,4
+5,Unfed,12,1,4
+5,Unfed,13,1,4
+5,Unfed,14,0,4
+5,Unfed,15,0,4
+5,Unfed,16,0,4
+5,Unfed,17,1,4
+5,Unfed,18,0,4
+5,Unfed,19,0,4
+5,Unfed,20,1,4
+5,Unfed,21,0,4
+5,Unfed,22,0,4
+5,Unfed,23,1,4
+5,Unfed,24,0,4
+5,Unfed,25,2,4
+5,Unfed,26,0,4
+5,Unfed,27,0,4
+5,Unfed,28,0,4
+5,Unfed,29,0,4
+5,Unfed,30,0,4
+5,Unfed,31,0,4
+5,Unfed,32,0,3
+5,Unfed,33,0,3
+5,Unfed,34,0,3
+5,Unfed,35,0,3
+6,Daily,1,0,5
+6,Daily,2,0,5
+6,Daily,3,3,5
+6,Daily,4,0,5
+6,Daily,5,0,5
+6,Daily,6,0,5
+6,Daily,7,2,5
+6,Daily,8,0,5
+6,Daily,9,1,5
+6,Daily,10,1,5
+6,Daily,11,0,5
+6,Daily,12,3,5
+6,Daily,13,1,5
+6,Daily,14,2,5
+6,Daily,15,0,5
+6,Daily,16,1,5
+6,Daily,17,0,5
+6,Daily,18,2,5
+6,Daily,19,0,5
+6,Daily,20,4,5
+6,Daily,21,3,5
+6,Daily,22,0,5
+6,Daily,23,2,5
+6,Daily,24,3,5
+6,Daily,25,0,5
+6,Daily,26,0,5
+6,Daily,27,8,5
+6,Daily,28,2,5
+6,Daily,29,0,5
+6,Daily,30,0,5
+6,Daily,31,0,5
+6,Daily,32,5,5
+6,Daily,33,0,5
+6,Daily,34,0,5
+6,Daily,35,1,5
+7,Every Fourth,1,0,5
+7,Every Fourth,2,1,5
+7,Every Fourth,3,1,5
+7,Every Fourth,4,0,5
+7,Every Fourth,5,0,5
+7,Every Fourth,6,1,5
+7,Every Fourth,7,2,5
+7,Every Fourth,8,0,5
+7,Every Fourth,9,0,5
+7,Every Fourth,10,0,5
+7,Every Fourth,11,1,5
+7,Every Fourth,12,5,5
+7,Every Fourth,13,0,5
+7,Every Fourth,14,3,5
+7,Every Fourth,15,1,5
+7,Every Fourth,16,0,5
+7,Every Fourth,17,0,5
+7,Every Fourth,18,2,5
+7,Every Fourth,19,3,5
+7,Every Fourth,20,1,5
+7,Every Fourth,21,0,5
+7,Every Fourth,22,3,5
+7,Every Fourth,23,3,5
+7,Every Fourth,24,1,5
+7,Every Fourth,25,1,5
+7,Every Fourth,26,0,5
+7,Every Fourth,27,1,5
+7,Every Fourth,28,0,5
+7,Every Fourth,29,0,5
+7,Every Fourth,30,0,5
+7,Every Fourth,31,0,5
+7,Every Fourth,32,4,5
+7,Every Fourth,33,1,5
+7,Every Fourth,34,0,5
+7,Every Fourth,35,1,5
+8,Every Second,1,0,5
+8,Every Second,2,0,5
+8,Every Second,3,1,5
+8,Every Second,4,4,5
+8,Every Second,5,0,5
+8,Every Second,6,2,5
+8,Every Second,7,3,5
+8,Every Second,8,4,5
+8,Every Second,9,1,5
+8,Every Second,10,0,5
+8,Every Second,11,0,5
+8,Every Second,12,3,5
+8,Every Second,13,0,5
+8,Every Second,14,4,5
+8,Every Second,15,0,5
+8,Every Second,16,4,5
+8,Every Second,17,0,5
+8,Every Second,18,0,5
+8,Every Second,19,0,5
+8,Every Second,20,0,5
+8,Every Second,21,3,5
+8,Every Second,22,1,5
+8,Every Second,23,2,5
+8,Every Second,24,3,5
+8,Every Second,25,1,5
+8,Every Second,26,4,5
+8,Every Second,27,0,5
+8,Every Second,28,1,5
+8,Every Second,29,0,5
+8,Every Second,30,0,5
+8,Every Second,31,1,5
+8,Every Second,32,1,5
+8,Every Second,33,1,5
+8,Every Second,34,0,5
+8,Every Second,35,0,5
+9,Every Second,1,0,5
+9,Every Second,2,0,5
+9,Every Second,3,0,5
+9,Every Second,4,0,5
+9,Every Second,5,0,5
+9,Every Second,6,1,5
+9,Every Second,7,1,5
+9,Every Second,8,2,5
+9,Every Second,9,0,5
+9,Every Second,10,0,5
+9,Every Second,11,0,5
+9,Every Second,12,0,5
+9,Every Second,13,3,5
+9,Every Second,14,1,5
+9,Every Second,15,3,5
+9,Every Second,16,2,5
+9,Every Second,17,2,5
+9,Every Second,18,0,5
+9,Every Second,19,3,5
+9,Every Second,20,3,5
+9,Every Second,21,0,5
+9,Every Second,22,2,5
+9,Every Second,23,0,5
+9,Every Second,24,6,5
+9,Every Second,25,0,5
+9,Every Second,26,1,5
+9,Every Second,27,1,5
+9,Every Second,28,3,5
+9,Every Second,29,1,5
+9,Every Second,30,0,5
+9,Every Second,31,0,5
+9,Every Second,32,3,5
+9,Every Second,33,2,5
+9,Every Second,34,1,5
+9,Every Second,35,1,5
+10,Unfed,1,0,5
+10,Unfed,2,0,5
+10,Unfed,3,0,5
+10,Unfed,4,0,5
+10,Unfed,5,0,5
+10,Unfed,6,0,5
+10,Unfed,7,0,5
+10,Unfed,8,1,5
+10,Unfed,9,2,5
+10,Unfed,10,0,5
+10,Unfed,11,1,5
+10,Unfed,12,0,5
+10,Unfed,13,3,5
+10,Unfed,14,2,5
+10,Unfed,15,0,5
+10,Unfed,16,0,5
+10,Unfed,17,1,5
+10,Unfed,18,0,5
+10,Unfed,19,0,5
+10,Unfed,20,0,5
+10,Unfed,21,1,4
+10,Unfed,22,0,4
+10,Unfed,23,1,4
+10,Unfed,24,1,4
+10,Unfed,25,0,4
+10,Unfed,26,0,3
+10,Unfed,27,0,3
+10,Unfed,28,0,3
+10,Unfed,29,0,3
+10,Unfed,30,0,3
+10,Unfed,31,0,3
+10,Unfed,32,0,3
+10,Unfed,33,0,3
+10,Unfed,34,0,3
+10,Unfed,35,0,3
+11,Every Second,1,0,5
+11,Every Second,2,0,5
+11,Every Second,3,0,5
+11,Every Second,4,0,5
+11,Every Second,5,0,5
+11,Every Second,6,0,5
+11,Every Second,7,5,5
+11,Every Second,8,5,5
+11,Every Second,9,0,5
+11,Every Second,10,0,5
+11,Every Second,11,1,5
+11,Every Second,12,5,5
+11,Every Second,13,1,5
+11,Every Second,14,3,5
+11,Every Second,15,4,5
+11,Every Second,16,3,5
+11,Every Second,17,1,5
+11,Every Second,18,0,5
+11,Every Second,19,1,5
+11,Every Second,20,4,5
+11,Every Second,21,1,5
+11,Every Second,22,6,5
+11,Every Second,23,0,5
+11,Every Second,24,1,5
+11,Every Second,25,0,5
+11,Every Second,26,2,5
+11,Every Second,27,1,5
+11,Every Second,28,1,5
+11,Every Second,29,1,5
+11,Every Second,30,2,5
+11,Every Second,31,2,5
+11,Every Second,32,0,5
+11,Every Second,33,1,5
+11,Every Second,34,0,5
+11,Every Second,35,0,5
+12,Unfed,1,0,5
+12,Unfed,2,0,4
+12,Unfed,3,0,4
+12,Unfed,4,0,4
+12,Unfed,5,0,3
+12,Unfed,6,0,3
+12,Unfed,7,0,3
+12,Unfed,8,3,3
+12,Unfed,9,1,3
+12,Unfed,10,0,3
+12,Unfed,11,4,3
+12,Unfed,12,3,3
+12,Unfed,13,0,3
+12,Unfed,14,0,3
+12,Unfed,15,4,3
+12,Unfed,16,0,3
+12,Unfed,17,0,3
+12,Unfed,18,1,3
+12,Unfed,19,0,3
+12,Unfed,20,0,3
+12,Unfed,21,0,3
+12,Unfed,22,0,3
+12,Unfed,23,2,3
+12,Unfed,24,0,3
+12,Unfed,25,0,3
+12,Unfed,26,0,3
+12,Unfed,27,0,3
+12,Unfed,28,0,3
+12,Unfed,29,0,3
+12,Unfed,30,0,3
+12,Unfed,31,0,3
+12,Unfed,32,0,2
+12,Unfed,33,0,2
+12,Unfed,34,0,2
+12,Unfed,35,0,2
+13,Daily,1,0,5
+13,Daily,2,0,5
+13,Daily,3,0,5
+13,Daily,4,0,5
+13,Daily,5,0,5
+13,Daily,6,1,5
+13,Daily,7,1,5
+13,Daily,8,4,5
+13,Daily,9,0,5
+13,Daily,10,1,5
+13,Daily,11,0,5
+13,Daily,12,2,5
+13,Daily,13,0,5
+13,Daily,14,0,5
+13,Daily,15,3,5
+13,Daily,16,0,5
+13,Daily,17,0,5
+13,Daily,18,0,5
+13,Daily,19,0,5
+13,Daily,20,0,5
+13,Daily,21,1,5
+13,Daily,22,1,5
+13,Daily,23,2,5
+13,Daily,24,2,5
+13,Daily,25,0,5
+13,Daily,26,1,5
+13,Daily,27,0,5
+13,Daily,28,6,5
+13,Daily,29,0,5
+13,Daily,30,0,5
+13,Daily,31,2,5
+13,Daily,32,2,5
+13,Daily,33,1,5
+13,Daily,34,0,5
+13,Daily,35,1,5
+14,Every Fourth,1,0,5
+14,Every Fourth,2,0,5
+14,Every Fourth,3,1,5
+14,Every Fourth,4,2,5
+14,Every Fourth,5,0,5
+14,Every Fourth,6,1,5
+14,Every Fourth,7,1,5
+14,Every Fourth,8,2,5
+14,Every Fourth,9,0,5
+14,Every Fourth,10,0,5
+14,Every Fourth,11,3,5
+14,Every Fourth,12,4,5
+14,Every Fourth,13,0,5
+14,Every Fourth,14,2,5
+14,Every Fourth,15,8,5
+14,Every Fourth,16,4,5
+14,Every Fourth,17,0,5
+14,Every Fourth,18,0,5
+14,Every Fourth,19,4,5
+14,Every Fourth,20,2,5
+14,Every Fourth,21,2,5
+14,Every Fourth,22,3,5
+14,Every Fourth,23,4,5
+14,Every Fourth,24,1,5
+14,Every Fourth,25,0,5
+14,Every Fourth,26,0,5
+14,Every Fourth,27,0,5
+14,Every Fourth,28,1,5
+14,Every Fourth,29,0,5
+14,Every Fourth,30,1,5
+14,Every Fourth,31,3,5
+14,Every Fourth,32,6,5
+14,Every Fourth,33,0,5
+14,Every Fourth,34,0,5
+14,Every Fourth,35,3,5
+15,Every Second,1,0,5
+15,Every Second,2,0,5
+15,Every Second,3,0,5
+15,Every Second,4,0,5
+15,Every Second,5,1,5
+15,Every Second,6,0,5
+15,Every Second,7,1,5
+15,Every Second,8,1,5
+15,Every Second,9,2,5
+15,Every Second,10,2,5
+15,Every Second,11,2,5
+15,Every Second,12,2,5
+15,Every Second,13,3,5
+15,Every Second,14,7,5
+15,Every Second,15,3,5
+15,Every Second,16,4,5
+15,Every Second,17,0,5
+15,Every Second,18,1,5
+15,Every Second,19,0,5
+15,Every Second,20,1,5
+15,Every Second,21,1,5
+15,Every Second,22,3,5
+15,Every Second,23,1,5
+15,Every Second,24,0,5
+15,Every Second,25,0,5
+15,Every Second,26,1,5
+15,Every Second,27,0,5
+15,Every Second,28,0,5
+15,Every Second,29,2,5
+15,Every Second,30,0,5
+15,Every Second,31,0,5
+15,Every Second,32,0,5
+15,Every Second,33,0,5
+15,Every Second,34,0,5
+15,Every Second,35,0,5
+16,Every Fourth,1,0,5
+16,Every Fourth,2,1,5
+16,Every Fourth,3,3,5
+16,Every Fourth,4,1,5
+16,Every Fourth,5,0,5
+16,Every Fourth,6,2,5
+16,Every Fourth,7,1,5
+16,Every Fourth,8,6,5
+16,Every Fourth,9,0,5
+16,Every Fourth,10,0,5
+16,Every Fourth,11,2,5
+16,Every Fourth,12,4,5
+16,Every Fourth,13,2,5
+16,Every Fourth,14,0,5
+16,Every Fourth,15,2,5
+16,Every Fourth,16,3,5
+16,Every Fourth,17,0,5
+16,Every Fourth,18,0,5
+16,Every Fourth,19,1,5
+16,Every Fourth,20,1,5
+16,Every Fourth,21,2,5
+16,Every Fourth,22,2,5
+16,Every Fourth,23,2,5
+16,Every Fourth,24,2,5
+16,Every Fourth,25,0,5
+16,Every Fourth,26,1,5
+16,Every Fourth,27,0,5
+16,Every Fourth,28,1,5
+16,Every Fourth,29,0,5
+16,Every Fourth,30,1,5
+16,Every Fourth,31,2,5
+16,Every Fourth,32,1,5
+16,Every Fourth,33,0,5
+16,Every Fourth,34,0,5
+16,Every Fourth,35,3,5
+17,Unfed,1,0,5
+17,Unfed,2,0,5
+17,Unfed,3,2,5
+17,Unfed,4,0,5
+17,Unfed,5,1,5
+17,Unfed,6,0,5
+17,Unfed,7,0,4
+17,Unfed,8,4,4
+17,Unfed,9,1,4
+17,Unfed,10,0,4
+17,Unfed,11,3,4
+17,Unfed,12,2,4
+17,Unfed,13,0,4
+17,Unfed,14,0,4
+17,Unfed,15,1,4
+17,Unfed,16,1,4
+17,Unfed,17,1,4
+17,Unfed,18,3,4
+17,Unfed,19,0,4
+17,Unfed,20,1,4
+17,Unfed,21,0,4
+17,Unfed,22,0,4
+17,Unfed,23,0,4
+17,Unfed,24,0,4
+17,Unfed,25,0,4
+17,Unfed,26,0,3
+17,Unfed,27,0,3
+17,Unfed,28,0,3
+17,Unfed,29,0,3
+17,Unfed,30,0,3
+17,Unfed,31,4,3
+17,Unfed,32,1,3
+17,Unfed,33,0,3
+17,Unfed,34,0,3
+17,Unfed,35,0,3
+18,Every Fourth,1,0,5
+18,Every Fourth,2,0,5
+18,Every Fourth,3,0,5
+18,Every Fourth,4,0,5
+18,Every Fourth,5,1,5
+18,Every Fourth,6,0,5
+18,Every Fourth,7,2,5
+18,Every Fourth,8,3,5
+18,Every Fourth,9,0,5
+18,Every Fourth,10,1,5
+18,Every Fourth,11,0,5
+18,Every Fourth,12,2,5
+18,Every Fourth,13,1,5
+18,Every Fourth,14,0,5
+18,Every Fourth,15,2,5
+18,Every Fourth,16,3,5
+18,Every Fourth,17,0,5
+18,Every Fourth,18,0,5
+18,Every Fourth,19,1,5
+18,Every Fourth,20,0,5
+18,Every Fourth,21,0,5
+18,Every Fourth,22,2,5
+18,Every Fourth,23,4,5
+18,Every Fourth,24,1,5
+18,Every Fourth,25,0,5
+18,Every Fourth,26,1,5
+18,Every Fourth,27,2,5
+18,Every Fourth,28,0,5
+18,Every Fourth,29,0,5
+18,Every Fourth,30,0,5
+18,Every Fourth,31,0,5
+18,Every Fourth,32,2,5
+18,Every Fourth,33,0,5
+18,Every Fourth,34,1,5
+18,Every Fourth,35,1,5
+19,Unfed,1,0,5
+19,Unfed,2,0,5
+19,Unfed,3,0,5
+19,Unfed,4,0,5
+19,Unfed,5,4,5
+19,Unfed,6,1,5
+19,Unfed,7,0,5
+19,Unfed,8,1,5
+19,Unfed,9,4,5
+19,Unfed,10,0,5
+19,Unfed,11,2,5
+19,Unfed,12,2,5
+19,Unfed,13,2,5
+19,Unfed,14,0,5
+19,Unfed,15,0,5
+19,Unfed,16,0,5
+19,Unfed,17,2,5
+19,Unfed,18,0,5
+19,Unfed,19,0,5
+19,Unfed,20,0,5
+19,Unfed,21,0,5
+19,Unfed,22,0,5
+19,Unfed,23,0,5
+19,Unfed,24,0,4
+19,Unfed,25,0,4
+19,Unfed,26,0,3
+19,Unfed,27,0,3
+19,Unfed,28,0,2
+19,Unfed,29,0,2
+19,Unfed,30,0,2
+19,Unfed,31,1,2
+19,Unfed,32,0,2
+19,Unfed,33,0,2
+19,Unfed,34,0,2
+19,Unfed,35,0,2
+20,Daily,1,0,5
+20,Daily,2,0,5
+20,Daily,3,0,5
+20,Daily,4,0,5
+20,Daily,5,0,5
+20,Daily,6,0,5
+20,Daily,7,1,5
+20,Daily,8,0,5
+20,Daily,9,0,5
+20,Daily,10,0,5
+20,Daily,11,3,5
+20,Daily,12,0,5
+20,Daily,13,1,5
+20,Daily,14,1,5
+20,Daily,15,1,5
+20,Daily,16,0,5
+20,Daily,17,0,5
+20,Daily,18,0,5
+20,Daily,19,1,5
+20,Daily,20,2,5
+20,Daily,21,0,5
+20,Daily,22,0,5
+20,Daily,23,2,5
+20,Daily,24,0,5
+20,Daily,25,0,5
+20,Daily,26,3,5
+20,Daily,27,1,5
+20,Daily,28,1,5
+20,Daily,29,1,5
+20,Daily,30,0,5
+20,Daily,31,3,5
+20,Daily,32,4,5
+20,Daily,33,0,5
+20,Daily,34,3,5
+20,Daily,35,1,5
+21,Every Fourth,1,0,5
+21,Every Fourth,2,0,5
+21,Every Fourth,3,0,5
+21,Every Fourth,4,1,5
+21,Every Fourth,5,0,5
+21,Every Fourth,6,0,5
+21,Every Fourth,7,1,5
+21,Every Fourth,8,0,5
+21,Every Fourth,9,0,5
+21,Every Fourth,10,0,5
+21,Every Fourth,11,0,5
+21,Every Fourth,12,2,5
+21,Every Fourth,13,0,5
+21,Every Fourth,14,2,5
+21,Every Fourth,15,1,5
+21,Every Fourth,16,2,5
+21,Every Fourth,17,0,5
+21,Every Fourth,18,0,5
+21,Every Fourth,19,1,5
+21,Every Fourth,20,1,5
+21,Every Fourth,21,0,5
+21,Every Fourth,22,2,5
+21,Every Fourth,23,1,5
+21,Every Fourth,24,1,5
+21,Every Fourth,25,0,5
+21,Every Fourth,26,3,5
+21,Every Fourth,27,3,5
+21,Every Fourth,28,0,5
+21,Every Fourth,29,0,5
+21,Every Fourth,30,0,5
+21,Every Fourth,31,2,5
+21,Every Fourth,32,1,5
+21,Every Fourth,33,1,5
+21,Every Fourth,34,0,5
+21,Every Fourth,35,0,5
+22,Unfed,1,0,5
+22,Unfed,2,0,5
+22,Unfed,3,1,5
+22,Unfed,4,0,5
+22,Unfed,5,1,5
+22,Unfed,6,0,4
+22,Unfed,7,0,4
+22,Unfed,8,0,4
+22,Unfed,9,3,4
+22,Unfed,10,0,4
+22,Unfed,11,2,4
+22,Unfed,12,1,4
+22,Unfed,13,3,4
+22,Unfed,14,0,4
+22,Unfed,15,1,4
+22,Unfed,16,0,4
+22,Unfed,17,1,4
+22,Unfed,18,1,4
+22,Unfed,19,1,4
+22,Unfed,20,0,3
+22,Unfed,21,0,3
+22,Unfed,22,0,3
+22,Unfed,23,1,3
+22,Unfed,24,0,3
+22,Unfed,25,0,2
+22,Unfed,26,0,2
+22,Unfed,27,0,2
+22,Unfed,28,0,2
+22,Unfed,29,0,2
+22,Unfed,30,0,2
+22,Unfed,31,0,2
+22,Unfed,32,0,2
+22,Unfed,33,0,2
+22,Unfed,34,0,2
+22,Unfed,35,0,2
+23,Daily,1,0,5
+23,Daily,2,0,5
+23,Daily,3,0,5
+23,Daily,4,0,5
+23,Daily,5,0,5
+23,Daily,6,1,5
+23,Daily,7,1,5
+23,Daily,8,1,5
+23,Daily,9,0,5
+23,Daily,10,0,5
+23,Daily,11,2,5
+23,Daily,12,0,5
+23,Daily,13,0,5
+23,Daily,14,1,5
+23,Daily,15,3,5
+23,Daily,16,1,5
+23,Daily,17,0,5
+23,Daily,18,4,5
+23,Daily,19,2,5
+23,Daily,20,1,5
+23,Daily,21,0,5
+23,Daily,22,0,5
+23,Daily,23,1,5
+23,Daily,24,0,5
+23,Daily,25,0,5
+23,Daily,26,5,5
+23,Daily,27,3,5
+23,Daily,28,2,5
+23,Daily,29,2,5
+23,Daily,30,1,5
+23,Daily,31,1,5
+23,Daily,32,1,5
+23,Daily,33,1,5
+23,Daily,34,0,5
+23,Daily,35,3,5
+24,Every Second,1,0,5
+24,Every Second,2,0,5
+24,Every Second,3,3,5
+24,Every Second,4,1,5
+24,Every Second,5,0,5
+24,Every Second,6,4,5
+24,Every Second,7,3,5
+24,Every Second,8,2,5
+24,Every Second,9,0,5
+24,Every Second,10,1,5
+24,Every Second,11,0,5
+24,Every Second,12,3,5
+24,Every Second,13,0,5
+24,Every Second,14,2,5
+24,Every Second,15,0,5
+24,Every Second,16,1,5
+24,Every Second,17,0,5
+24,Every Second,18,0,5
+24,Every Second,19,1,5
+24,Every Second,20,7,5
+24,Every Second,21,1,5
+24,Every Second,22,2,5
+24,Every Second,23,2,5
+24,Every Second,24,0,5
+24,Every Second,25,0,5
+24,Every Second,26,1,5
+24,Every Second,27,0,5
+24,Every Second,28,2,5
+24,Every Second,29,1,5
+24,Every Second,30,0,5
+24,Every Second,31,1,5
+24,Every Second,32,1,5
+24,Every Second,33,0,5
+24,Every Second,34,2,5
+24,Every Second,35,0,5
+25,Daily,1,0,5
+25,Daily,2,0,5
+25,Daily,3,0,5
+25,Daily,4,0,5
+25,Daily,5,1,5
+25,Daily,6,0,5
+25,Daily,7,2,5
+25,Daily,8,1,5
+25,Daily,9,0,5
+25,Daily,10,2,5
+25,Daily,11,1,5
+25,Daily,12,0,5
+25,Daily,13,0,5
+25,Daily,14,2,5
+25,Daily,15,0,5
+25,Daily,16,0,5
+25,Daily,17,0,5
+25,Daily,18,6,5
+25,Daily,19,2,5
+25,Daily,20,1,5
+25,Daily,21,0,5
+25,Daily,22,0,5
+25,Daily,23,0,5
+25,Daily,24,2,5
+25,Daily,25,0,5
+25,Daily,26,0,5
+25,Daily,27,2,5
+25,Daily,28,2,5
+25,Daily,29,3,5
+25,Daily,30,0,5
+25,Daily,31,1,5
+25,Daily,32,4,5
+25,Daily,33,0,5
+25,Daily,34,1,5
+25,Daily,35,1,5
+26,Unfed,1,1,5
+26,Unfed,2,0,5
+26,Unfed,3,0,5
+26,Unfed,4,0,5
+26,Unfed,5,7,5
+26,Unfed,6,3,5
+26,Unfed,7,2,4
+26,Unfed,8,3,4
+26,Unfed,9,1,4
+26,Unfed,10,0,4
+26,Unfed,11,1,4
+26,Unfed,12,0,4
+26,Unfed,13,3,4
+26,Unfed,14,0,4
+26,Unfed,15,3,4
+26,Unfed,16,0,4
+26,Unfed,17,0,4
+26,Unfed,18,1,4
+26,Unfed,19,0,4
+26,Unfed,20,0,4
+26,Unfed,21,0,4
+26,Unfed,22,0,4
+26,Unfed,23,0,4
+26,Unfed,24,2,4
+26,Unfed,25,0,4
+26,Unfed,26,0,4
+26,Unfed,27,1,4
+26,Unfed,28,0,4
+26,Unfed,29,0,4
+26,Unfed,30,0,4
+26,Unfed,31,0,4
+26,Unfed,32,0,4
+26,Unfed,33,0,3
+26,Unfed,34,0,3
+26,Unfed,35,0,3
+27,Daily,1,0,5
+27,Daily,2,0,5
+27,Daily,3,0,5
+27,Daily,4,0,5
+27,Daily,5,0,5
+27,Daily,6,0,5
+27,Daily,7,1,5
+27,Daily,8,1,5
+27,Daily,9,0,5
+27,Daily,10,1,5
+27,Daily,11,1,5
+27,Daily,12,0,5
+27,Daily,13,0,5
+27,Daily,14,2,5
+27,Daily,15,3,5
+27,Daily,16,0,5
+27,Daily,17,0,5
+27,Daily,18,4,5
+27,Daily,19,2,5
+27,Daily,20,6,5
+27,Daily,21,2,5
+27,Daily,22,0,5
+27,Daily,23,4,5
+27,Daily,24,0,5
+27,Daily,25,1,5
+27,Daily,26,0,5
+27,Daily,27,0,5
+27,Daily,28,3,5
+27,Daily,29,0,5
+27,Daily,30,0,5
+27,Daily,31,2,5
+27,Daily,32,0,5
+27,Daily,33,1,5
+27,Daily,34,0,5
+27,Daily,35,1,5
+28,Every Second,1,0,5
+28,Every Second,2,0,5
+28,Every Second,3,0,5
+28,Every Second,4,0,5
+28,Every Second,5,1,5
+28,Every Second,6,2,5
+28,Every Second,7,0,5
+28,Every Second,8,0,5
+28,Every Second,9,0,5
+28,Every Second,10,0,5
+28,Every Second,11,0,5
+28,Every Second,12,0,5
+28,Every Second,13,0,5
+28,Every Second,14,2,5
+28,Every Second,15,0,5
+28,Every Second,16,0,5
+28,Every Second,17,0,5
+28,Every Second,18,0,5
+28,Every Second,19,2,5
+28,Every Second,20,1,5
+28,Every Second,21,0,5
+28,Every Second,22,1,5
+28,Every Second,23,3,5
+28,Every Second,24,0,5
+28,Every Second,25,0,5
+28,Every Second,26,1,5
+28,Every Second,27,0,5
+28,Every Second,28,1,5
+28,Every Second,29,0,5
+28,Every Second,30,1,5
+28,Every Second,31,0,5
+28,Every Second,32,2,5
+28,Every Second,33,2,5
+28,Every Second,34,1,5
+28,Every Second,35,0,5
+29,Every Fourth,1,0,5
+29,Every Fourth,2,1,5
+29,Every Fourth,3,0,5
+29,Every Fourth,4,1,5
+29,Every Fourth,5,1,5
+29,Every Fourth,6,4,5
+29,Every Fourth,7,3,5
+29,Every Fourth,8,1,5
+29,Every Fourth,9,1,5
+29,Every Fourth,10,1,5
+29,Every Fourth,11,4,5
+29,Every Fourth,12,2,5
+29,Every Fourth,13,0,5
+29,Every Fourth,14,0,5
+29,Every Fourth,15,3,5
+29,Every Fourth,16,0,5
+29,Every Fourth,17,0,5
+29,Every Fourth,18,0,5
+29,Every Fourth,19,1,5
+29,Every Fourth,20,1,5
+29,Every Fourth,21,0,5
+29,Every Fourth,22,3,5
+29,Every Fourth,23,2,5
+29,Every Fourth,24,0,5
+29,Every Fourth,25,2,5
+29,Every Fourth,26,3,5
+29,Every Fourth,27,3,5
+29,Every Fourth,28,2,5
+29,Every Fourth,29,0,5
+29,Every Fourth,30,0,5
+29,Every Fourth,31,4,5
+29,Every Fourth,32,2,5
+29,Every Fourth,33,0,5
+29,Every Fourth,34,0,5
+29,Every Fourth,35,2,5
+30,Every Fourth,1,0,5
+30,Every Fourth,2,1,5
+30,Every Fourth,3,3,5
+30,Every Fourth,4,2,5
+30,Every Fourth,5,0,5
+30,Every Fourth,6,1,5
+30,Every Fourth,7,3,5
+30,Every Fourth,8,3,5
+30,Every Fourth,9,0,5
+30,Every Fourth,10,1,5
+30,Every Fourth,11,4,5
+30,Every Fourth,12,2,5
+30,Every Fourth,13,0,5
+30,Every Fourth,14,1,5
+30,Every Fourth,15,0,5
+30,Every Fourth,16,0,5
+30,Every Fourth,17,0,5
+30,Every Fourth,18,1,5
+30,Every Fourth,19,1,5
+30,Every Fourth,20,4,5
+30,Every Fourth,21,0,5
+30,Every Fourth,22,1,5
+30,Every Fourth,23,3,5
+30,Every Fourth,24,2,5
+30,Every Fourth,25,1,5
+30,Every Fourth,26,0,5
+30,Every Fourth,27,3,5
+30,Every Fourth,28,5,5
+30,Every Fourth,29,0,5
+30,Every Fourth,30,0,5
+30,Every Fourth,31,3,5
+30,Every Fourth,32,0,5
+30,Every Fourth,33,0,5
+30,Every Fourth,34,0,5
+30,Every Fourth,35,3,5
+31,Unfed,1,0,5
+31,Unfed,2,1,5
+31,Unfed,3,0,5
+31,Unfed,4,0,5
+31,Unfed,5,0,5
+31,Unfed,6,0,5
+31,Unfed,7,0,5
+31,Unfed,8,0,5
+31,Unfed,9,3,5
+31,Unfed,10,3,5
+31,Unfed,11,1,5
+31,Unfed,12,0,5
+31,Unfed,13,2,5
+31,Unfed,14,1,5
+31,Unfed,15,3,5
+31,Unfed,16,1,5
+31,Unfed,17,0,5
+31,Unfed,18,2,5
+31,Unfed,19,2,5
+31,Unfed,20,2,5
+31,Unfed,21,0,5
+31,Unfed,22,0,5
+31,Unfed,23,0,5
+31,Unfed,24,0,5
+31,Unfed,25,0,5
+31,Unfed,26,0,5
+31,Unfed,27,0,5
+31,Unfed,28,0,5
+31,Unfed,29,0,5
+31,Unfed,30,0,5
+31,Unfed,31,2,5
+31,Unfed,32,1,5
+31,Unfed,33,1,5
+31,Unfed,34,0,5
+31,Unfed,35,0,5
+32,Every Second,1,0,5
+32,Every Second,2,0,5
+32,Every Second,3,0,5
+32,Every Second,4,0,5
+32,Every Second,5,0,5
+32,Every Second,6,1,5
+32,Every Second,7,4,5
+32,Every Second,8,2,5
+32,Every Second,9,2,5
+32,Every Second,10,1,5
+32,Every Second,11,3,5
+32,Every Second,12,5,5
+32,Every Second,13,3,5
+32,Every Second,14,2,5
+32,Every Second,15,0,5
+32,Every Second,16,1,5
+32,Every Second,17,0,5
+32,Every Second,18,3,5
+32,Every Second,19,2,5
+32,Every Second,20,2,5
+32,Every Second,21,2,5
+32,Every Second,22,2,5
+32,Every Second,23,1,5
+32,Every Second,24,1,5
+32,Every Second,25,1,5
+32,Every Second,26,5,5
+32,Every Second,27,0,5
+32,Every Second,28,3,5
+32,Every Second,29,0,5
+32,Every Second,30,1,5
+32,Every Second,31,0,5
+32,Every Second,32,2,5
+32,Every Second,33,0,5
+32,Every Second,34,0,5
+32,Every Second,35,1,5
+33,Every Fourth,1,0,5
+33,Every Fourth,2,0,5
+33,Every Fourth,3,2,5
+33,Every Fourth,4,1,5
+33,Every Fourth,5,0,5
+33,Every Fourth,6,0,5
+33,Every Fourth,7,3,5
+33,Every Fourth,8,4,5
+33,Every Fourth,9,0,5
+33,Every Fourth,10,0,5
+33,Every Fourth,11,1,5
+33,Every Fourth,12,1,5
+33,Every Fourth,13,0,5
+33,Every Fourth,14,0,5
+33,Every Fourth,15,4,5
+33,Every Fourth,16,2,5
+33,Every Fourth,17,0,5
+33,Every Fourth,18,0,5
+33,Every Fourth,19,0,5
+33,Every Fourth,20,2,5
+33,Every Fourth,21,0,5
+33,Every Fourth,22,1,5
+33,Every Fourth,23,1,5
+33,Every Fourth,24,1,5
+33,Every Fourth,25,0,5
+33,Every Fourth,26,0,5
+33,Every Fourth,27,1,5
+33,Every Fourth,28,1,5
+33,Every Fourth,29,0,5
+33,Every Fourth,30,1,5
+33,Every Fourth,31,4,5
+33,Every Fourth,32,2,5
+33,Every Fourth,33,0,5
+33,Every Fourth,34,0,5
+33,Every Fourth,35,0,5
+34,Every Second,1,0,5
+34,Every Second,2,1,5
+34,Every Second,3,0,5
+34,Every Second,4,0,5
+34,Every Second,5,0,5
+34,Every Second,6,2,5
+34,Every Second,7,0,5
+34,Every Second,8,0,5
+34,Every Second,9,0,5
+34,Every Second,10,4,5
+34,Every Second,11,0,5
+34,Every Second,12,0,5
+34,Every Second,13,0,5
+34,Every Second,14,1,5
+34,Every Second,15,2,5
+34,Every Second,16,3,5
+34,Every Second,17,0,5
+34,Every Second,18,1,5
+34,Every Second,19,0,5
+34,Every Second,20,1,5
+34,Every Second,21,0,5
+34,Every Second,22,2,5
+34,Every Second,23,1,5
+34,Every Second,24,0,5
+34,Every Second,25,0,5
+34,Every Second,26,0,5
+34,Every Second,27,2,5
+34,Every Second,28,4,5
+34,Every Second,29,0,5
+34,Every Second,30,0,5
+34,Every Second,31,2,5
+34,Every Second,32,1,5
+34,Every Second,33,1,5
+34,Every Second,34,0,5
+34,Every Second,35,2,5
+35,Daily,1,0,5
+35,Daily,2,0,5
+35,Daily,3,0,5
+35,Daily,4,0,5
+35,Daily,5,0,5
+35,Daily,6,0,5
+35,Daily,7,3,5
+35,Daily,8,0,5
+35,Daily,9,0,5
+35,Daily,10,2,5
+35,Daily,11,0,5
+35,Daily,12,1,5
+35,Daily,13,1,5
+35,Daily,14,1,5
+35,Daily,15,3,5
+35,Daily,16,0,5
+35,Daily,17,0,5
+35,Daily,18,0,5
+35,Daily,19,0,5
+35,Daily,20,1,5
+35,Daily,21,0,5
+35,Daily,22,3,5
+35,Daily,23,1,5
+35,Daily,24,0,5
+35,Daily,25,1,5
+35,Daily,26,1,5
+35,Daily,27,0,5
+35,Daily,28,2,5
+35,Daily,29,2,5
+35,Daily,30,0,5
+35,Daily,31,2,5
+35,Daily,32,3,5
+35,Daily,33,1,5
+35,Daily,34,0,5
+35,Daily,35,6,5
+36,Daily,1,0,5
+36,Daily,2,0,5
+36,Daily,3,1,5
+36,Daily,4,0,5
+36,Daily,5,0,5
+36,Daily,6,2,5
+36,Daily,7,0,5
+36,Daily,8,1,5
+36,Daily,9,1,5
+36,Daily,10,4,5
+36,Daily,11,2,5
+36,Daily,12,0,5
+36,Daily,13,0,5
+36,Daily,14,0,5
+36,Daily,15,0,5
+36,Daily,16,1,5
+36,Daily,17,0,5
+36,Daily,18,3,5
+36,Daily,19,4,5
+36,Daily,20,1,5
+36,Daily,21,0,5
+36,Daily,22,0,5
+36,Daily,23,0,5
+36,Daily,24,1,5
+36,Daily,25,2,5
+36,Daily,26,3,5
+36,Daily,27,0,5
+36,Daily,28,1,5
+36,Daily,29,0,5
+36,Daily,30,0,5
+36,Daily,31,2,5
+36,Daily,32,1,5
+36,Daily,33,0,5
+36,Daily,34,0,5
+36,Daily,35,2,5
+37,Daily,1,0,5
+37,Daily,2,0,5
+37,Daily,3,0,5
+37,Daily,4,3,5
+37,Daily,5,0,5
+37,Daily,6,2,5
+37,Daily,7,0,5
+37,Daily,8,0,5
+37,Daily,9,0,5
+37,Daily,10,2,5
+37,Daily,11,1,5
+37,Daily,12,1,5
+37,Daily,13,0,5
+37,Daily,14,0,5
+37,Daily,15,0,5
+37,Daily,16,3,5
+37,Daily,17,2,5
+37,Daily,18,4,5
+37,Daily,19,2,5
+37,Daily,20,0,5
+37,Daily,21,0,5
+37,Daily,22,0,5
+37,Daily,23,0,5
+37,Daily,24,2,5
+37,Daily,25,1,5
+37,Daily,26,2,5
+37,Daily,27,0,5
+37,Daily,28,1,5
+37,Daily,29,3,5
+37,Daily,30,0,5
+37,Daily,31,0,5
+37,Daily,32,0,5
+37,Daily,33,2,5
+37,Daily,34,3,5
+37,Daily,35,1,5
+38,Every Fourth,1,1,5
+38,Every Fourth,2,0,5
+38,Every Fourth,3,1,5
+38,Every Fourth,4,2,5
+38,Every Fourth,5,0,5
+38,Every Fourth,6,1,5
+38,Every Fourth,7,1,5
+38,Every Fourth,8,2,5
+38,Every Fourth,9,0,5
+38,Every Fourth,10,4,5
+38,Every Fourth,11,2,5
+38,Every Fourth,12,1,5
+38,Every Fourth,13,0,5
+38,Every Fourth,14,0,5
+38,Every Fourth,15,3,5
+38,Every Fourth,16,0,5
+38,Every Fourth,17,0,5
+38,Every Fourth,18,0,5
+38,Every Fourth,19,1,5
+38,Every Fourth,20,1,5
+38,Every Fourth,21,1,5
+38,Every Fourth,22,2,5
+38,Every Fourth,23,1,5
+38,Every Fourth,24,2,5
+38,Every Fourth,25,0,5
+38,Every Fourth,26,1,5
+38,Every Fourth,27,3,5
+38,Every Fourth,28,1,5
+38,Every Fourth,29,0,5
+38,Every Fourth,30,3,5
+38,Every Fourth,31,1,5
+38,Every Fourth,32,1,5
+38,Every Fourth,33,0,5
+38,Every Fourth,34,0,5
+38,Every Fourth,35,0,5
+39,Unfed,1,0,5
+39,Unfed,2,1,5
+39,Unfed,3,1,5
+39,Unfed,4,0,5
+39,Unfed,5,2,5
+39,Unfed,6,1,5
+39,Unfed,7,2,5
+39,Unfed,8,3,5
+39,Unfed,9,0,5
+39,Unfed,10,1,5
+39,Unfed,11,0,5
+39,Unfed,12,0,5
+39,Unfed,13,0,5
+39,Unfed,14,0,5
+39,Unfed,15,0,5
+39,Unfed,16,0,5
+39,Unfed,17,0,5
+39,Unfed,18,0,5
+39,Unfed,19,0,5
+39,Unfed,20,2,5
+39,Unfed,21,0,5
+39,Unfed,22,0,5
+39,Unfed,23,0,5
+39,Unfed,24,0,5
+39,Unfed,25,0,5
+39,Unfed,26,0,5
+39,Unfed,27,0,5
+39,Unfed,28,0,5
+39,Unfed,29,0,5
+39,Unfed,30,0,5
+39,Unfed,31,0,5
+39,Unfed,32,0,4
+39,Unfed,33,0,4
+39,Unfed,34,0,4
+39,Unfed,35,0,4
+40,Every Second,1,0,5
+40,Every Second,2,0,5
+40,Every Second,3,0,5
+40,Every Second,4,0,5
+40,Every Second,5,1,5
+40,Every Second,6,6,5
+40,Every Second,7,0,5
+40,Every Second,8,3,5
+40,Every Second,9,0,5
+40,Every Second,10,2,5
+40,Every Second,11,2,5
+40,Every Second,12,4,5
+40,Every Second,13,0,5
+40,Every Second,14,0,5
+40,Every Second,15,1,5
+40,Every Second,16,1,5
+40,Every Second,17,1,5
+40,Every Second,18,0,5
+40,Every Second,19,0,5
+40,Every Second,20,3,5
+40,Every Second,21,3,5
+40,Every Second,22,4,5
+40,Every Second,23,2,5
+40,Every Second,24,0,5
+40,Every Second,25,2,5
+40,Every Second,26,2,5
+40,Every Second,27,0,5
+40,Every Second,28,1,5
+40,Every Second,29,5,5
+40,Every Second,30,2,5
+40,Every Second,31,3,5
+40,Every Second,32,3,5
+40,Every Second,33,1,5
+40,Every Second,34,0,5
+40,Every Second,35,1,5

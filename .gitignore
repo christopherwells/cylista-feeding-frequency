@@ -1,0 +1,12 @@
+# Rendered / generated
+analysis.html
+analysis_files/
+figures/
+models/
+# R / RStudio session state
+.Rhistory
+.RData
+.Rproj.user/
+# OS
+.DS_Store
+Thumbs.db
