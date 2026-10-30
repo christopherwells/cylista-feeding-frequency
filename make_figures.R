@@ -19,8 +19,8 @@ pal <- c("Daily"        = "#0072B2",
          "Every Second" = "#009E73",
          "Every Fourth" = "#E69F00",
          "Unfed"        = "#D55E00")
-# Colourblind aid: a distinct point SHAPE per treatment, consistent across all plots.
-# Filled shapes with a border (21-24) keep the colour fill and add a redundant form.
+# Colorblind aid: a distinct point SHAPE per treatment, consistent across all plots.
+# Filled shapes with a border (21-24) keep the color fill and add a redundant form.
 # Circle = Daily, Square = Every Second, Diamond (rhombus) = Every Fourth, Triangle = Unfed.
 shp <- c("Daily"        = 21,   # circle
          "Every Second" = 22,   # square
@@ -97,11 +97,11 @@ g1 <- read_csv(file.path(clean_dir, "growth_trial1.csv"), show_col_types = FALSE
 
 slopes1 <- g1 %>%
   group_by(treatment, container) %>%
-  summarise(slope = coef(lm(pdsa ~ day))[["day"]], .groups = "drop")
+  summarize(slope = coef(lm(pdsa ~ day))[["day"]], .groups = "drop")
 
 fig1_summ <- slopes1 %>%
   group_by(treatment) %>%
-  summarise(
+  summarize(
     est = mean(slope),
     ci  = list(boot_ci_containers(slope)),
     .groups = "drop"
@@ -124,11 +124,11 @@ if (have_mcv) {
     left_join(fig1_summ %>% select(treatment, lo), by = "treatment")
 }
 
-p1 <- ggplot(fig1_summ, aes(treatment, est, colour = treatment, fill = treatment)) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey40") +
+p1 <- ggplot(fig1_summ, aes(treatment, est, color = treatment, fill = treatment)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
   geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15) +
   geom_point(aes(shape = treatment), size = 2.6, stroke = 0.8) +
-  scale_colour_manual(values = pal, guide = "none") +
+  scale_color_manual(values = pal, guide = "none") +
   scale_fill_manual(values = pal, guide = "none") +
   scale_shape_manual(values = shp, guide = "none") +
   scale_x_discrete(labels = function(x) gsub(" ", "\n", x)) +
@@ -139,7 +139,7 @@ p1 <- ggplot(fig1_summ, aes(treatment, est, colour = treatment, fill = treatment
 if (!is.null(cld1)) {
   p1 <- p1 + geom_text(data = cld1,
                        aes(treatment, lo, label = grp),
-                       vjust = 1.9, size = pt10, colour = "black",
+                       vjust = 1.9, size = pt10, color = "black",
                        inherit.aes = FALSE)
 }
 save_fig(p1, "fig-1-growth-rate", width = 4, height = 3.4)
@@ -152,12 +152,12 @@ r1 <- read_csv(file.path(clean_dir, "reproduction_trial1.csv"), show_col_types =
 
 r1_cont <- r1 %>%
   group_by(treatment, container) %>%
-  summarise(total = sum(count), polyp_days = sum(n_alive), .groups = "drop") %>%
+  summarize(total = sum(count), polyp_days = sum(n_alive), .groups = "drop") %>%
   mutate(per_polyp = total / polyp_days * 100)   # lacerates per 100 polyp-days (exposure-adjusted)
 
 fig2_summ <- r1_cont %>%
   group_by(treatment) %>%
-  summarise(
+  summarize(
     est = mean(per_polyp),
     ci  = list(boot_ci_containers(per_polyp)),
     .groups = "drop"
@@ -175,22 +175,71 @@ cld2 <- tibble(treatment = factor(trt_levels, levels = trt_levels),
                grp = c("a", "a", "a", "b")) %>%
   left_join(fig2_summ %>% select(treatment, hi), by = "treatment")
 
-p2 <- ggplot(fig2_summ, aes(treatment, est, colour = treatment, fill = treatment)) +
+# ---- Panel B: second trial, current schedule, adjusted for starting size ------
+# NB GLM total ~ 0 + current schedule + centered starting PDSA (previously fed containers;
+# 5 polyps x 35 d = 175 polyp-days each, no second-trial deaths). Rates at mean starting
+# size; percentile CIs from 2,000 resamples of containers within schedule. When a resample
+# is no more variable than Poisson the NB dispersion runs to its boundary (false
+# convergence); the NB MLE there equals the Poisson MLE, so the Poisson estimate is used.
+suppressPackageStartupMessages(library(glmmTMB))
+g2  <- read_csv(file.path(clean_dir, "growth_trial2.csv"), show_col_types = FALSE)
+r2  <- read_csv(file.path(clean_dir, "reproduction_trial2.csv"), show_col_types = FALSE)
+init2 <- g2 %>% filter(day == 0) %>%
+  transmute(rcont = container + 10, t1g = trial1_trt, t2g = trial2_trt, init = pdsa)  # growth ids 1-30 = reproduction ids 11-40
+tot2 <- r2 %>% filter(trial1_trt != "Unfed") %>%
+  group_by(container, trial1_trt, trial2_trt) %>%
+  summarize(total = sum(count), .groups = "drop") %>%
+  left_join(init2, by = c("container" = "rcont"))
+stopifnot(nrow(tot2) == 30, !anyNA(tot2$init),
+          all(tot2$trial1_trt == tot2$t1g), all(tot2$trial2_trt == tot2$t2g))
+tot2 <- tot2 %>% mutate(trial2_trt = factor(trial2_trt, levels = trt_levels),
+                        cinit = init - mean(init))
+rates_t2 <- function(d) {
+  m <- suppressWarnings(glmmTMB(total ~ 0 + trial2_trt + cinit, family = nbinom2, data = d))
+  b <- if (m$fit$convergence == 0) fixef(m)$cond else
+    coef(glm(total ~ 0 + trial2_trt + cinit, family = poisson, data = d))
+  exp(b[1:4]) / 175 * 100
+}
+est_t2 <- rates_t2(tot2)
+# Own seed, then restore the shared stream so Figs 3-6 reproduce the submitted versions.
+.rng_saved <- .Random.seed
+set.seed(42)
+boot_t2 <- replicate(2000, rates_t2(tot2 %>% group_by(trial2_trt) %>%
+                                      slice_sample(prop = 1, replace = TRUE) %>% ungroup()))
+assign(".Random.seed", .rng_saved, envir = .GlobalEnv)
+fig2b_summ <- tibble(treatment = factor(trt_levels, levels = trt_levels),
+                     est = unname(est_t2),
+                     lo = apply(boot_t2, 1, quantile, 0.025),
+                     hi = apply(boot_t2, 1, quantile, 0.975))
+# Tukey on the size-adjusted model: daily differs from every other schedule (p <= 0.007);
+# the three leaner schedules do not differ (p >= 0.231).
+cld2b <- tibble(treatment = factor(trt_levels, levels = trt_levels),
+                grp = c("a", "b", "b", "b")) %>%
+  left_join(fig2b_summ %>% select(treatment, hi), by = "treatment")
+
+panel_lab <- c(A = "A. First trial", B = "B. Second trial")
+fig2_both <- bind_rows(fig2_summ %>% mutate(panel = panel_lab[["A"]]),
+                       fig2b_summ %>% mutate(panel = panel_lab[["B"]])) %>%
+  mutate(panel = factor(panel, levels = panel_lab))
+cld2_both <- bind_rows(cld2 %>% mutate(panel = panel_lab[["A"]]),
+                       cld2b %>% mutate(panel = panel_lab[["B"]])) %>%
+  mutate(panel = factor(panel, levels = panel_lab))
+
+p2 <- ggplot(fig2_both, aes(treatment, est, color = treatment, fill = treatment)) +
   geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15) +
   geom_point(aes(shape = treatment), size = 2.6, stroke = 0.8) +
-  scale_colour_manual(values = pal, guide = "none") +
+  geom_text(data = cld2_both, aes(treatment, hi, label = grp),
+            vjust = -0.8, size = pt10, color = "black", inherit.aes = FALSE) +
+  facet_wrap(~ panel, nrow = 1) +
+  scale_color_manual(values = pal, guide = "none") +
   scale_fill_manual(values = pal, guide = "none") +
   scale_shape_manual(values = shp, guide = "none") +
   scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.13))) +
   scale_x_discrete(labels = function(x) gsub(" ", "\n", x)) +
   labs(x = "Treatment", y = "Pedal lacerates per 100 polyp-days") +
-  base_theme
-if (!is.null(cld2)) {
-  p2 <- p2 + geom_text(data = cld2, aes(treatment, hi, label = grp),
-                       vjust = -0.8, size = pt10, colour = "black",
-                       inherit.aes = FALSE)
-}
-save_fig(p2, "fig-2-reproduction", width = 4, height = 3.4)
+  base_theme +
+  theme(strip.background = element_blank(), strip.text = element_text(size = 10, hjust = 0))
+save_fig(p2, "fig-2-reproduction", width = 7, height = 3.4)
 
 # =============================================================================
 # FIGURE 3 : Rhythm -- cyclic schedules only, lacerates per polyp per day
@@ -209,11 +258,11 @@ rhythm <- r1 %>%
 # per container mean lacerates/polyp within each cycle_day
 rhythm_cont <- rhythm %>%
   group_by(treatment, cycle_day, container) %>%
-  summarise(lac = mean(lac), .groups = "drop")
+  summarize(lac = mean(lac), .groups = "drop")
 
 fig3_summ <- rhythm_cont %>%
   group_by(treatment, cycle_day) %>%
-  summarise(
+  summarize(
     est = mean(lac),
     ci  = list(boot_ci_containers(lac)),
     .groups = "drop"
@@ -222,11 +271,16 @@ fig3_summ <- rhythm_cont %>%
   select(-ci) %>%
   mutate(treatment = factor(treatment, levels = c("Every Second", "Every Fourth")))
 
-p3 <- ggplot(fig3_summ, aes(cycle_day, est, colour = treatment)) +
+# Draw the two-day cycle twice so it spans the same four days as the four-day cycle
+# (Reviewer 1); days 3 and 4 repeat days 1 and 2.
+fig3_plot <- bind_rows(fig3_summ,
+                       fig3_summ %>% filter(treatment == "Every Second") %>% mutate(cycle_day = cycle_day + 2L))
+
+p3 <- ggplot(fig3_plot, aes(cycle_day, est, color = treatment)) +
   geom_line(linewidth = 0.7) +
   geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.08) +
   geom_point(aes(shape = treatment, fill = treatment), size = 2.6, stroke = 0.7) +
-  scale_colour_manual(values = cyc_pal, name = "Schedule") +
+  scale_color_manual(values = cyc_pal, name = "Schedule") +
   scale_fill_manual(values = cyc_pal, name = "Schedule") +
   scale_shape_manual(values = shp, name = "Schedule") +
   scale_x_continuous(breaks = 1:4, limits = c(0.85, 4.15), expand = c(0, 0)) +
@@ -240,7 +294,7 @@ save_fig(p3, "fig-3-rhythm", width = 4.5, height = 3.4)
 # =============================================================================
 ts <- r1 %>%
   group_by(treatment, day) %>%
-  summarise(lac = sum(count) / sum(n_alive), .groups = "drop") %>%
+  summarize(lac = sum(count) / sum(n_alive), .groups = "drop") %>%
   mutate(treatment = factor(treatment, levels = trt_levels))
 
 # Build guide waves for the two cyclic panels over a fine grid
@@ -260,13 +314,13 @@ waves <- bind_rows(
   make_wave("Every Fourth", 4, 3)    # peak on day 3 (matches the data peak)
 )
 
-p4 <- ggplot(ts, aes(day, lac, colour = treatment)) +
-  geom_line(data = waves, aes(day, wave), colour = "grey70",
+p4 <- ggplot(ts, aes(day, lac, color = treatment)) +
+  geom_line(data = waves, aes(day, wave), color = "grey70",
             linewidth = 0.4, linetype = "dashed", inherit.aes = FALSE) +
   geom_line(linewidth = 0.5) +
   geom_point(aes(shape = treatment, fill = treatment), size = 1.7, stroke = 0.35) +
   facet_grid(rows = vars(treatment)) +
-  scale_colour_manual(values = pal, guide = "none") +
+  scale_color_manual(values = pal, guide = "none") +
   scale_fill_manual(values = pal, guide = "none") +
   scale_shape_manual(values = shp, guide = "none") +
   scale_x_continuous(breaks = seq(0, 35, 7)) +
@@ -345,9 +399,9 @@ km_plot <- km_curves %>%
     TRUE                        ~ surv   # Unfed exact
   ))
 
-p5 <- ggplot(km_plot, aes(time, surv_plot, colour = treatment)) +
+p5 <- ggplot(km_plot, aes(time, surv_plot, color = treatment)) +
   geom_step(linewidth = 0.8, direction = "hv") +
-  scale_colour_manual(values = pal, name = "Treatment") +
+  scale_color_manual(values = pal, name = "Treatment") +
   scale_x_continuous(limits = c(0, 35), breaks = seq(0, 35, 7)) +
   scale_y_continuous(limits = c(0, 1)) +
   labs(x = "Day", y = "Proportion surviving") +
@@ -355,14 +409,14 @@ p5 <- ggplot(km_plot, aes(time, surv_plot, colour = treatment)) +
 save_fig(p5, "fig-5-survival", width = 5.5, height = 3.9)
 
 # =============================================================================
-# FIGURE 6 : Trial-2 growth rate  vs second-trial schedule, coloured by
+# FIGURE 6 : Trial-2 growth rate  vs second-trial schedule, colored by
 #            first-trial schedule. Hollow dots, dodged, bootstrapped CI.
 # =============================================================================
 g2 <- read_csv(file.path(clean_dir, "growth_trial2.csv"), show_col_types = FALSE)
 
 slopes2 <- g2 %>%
   group_by(trial1_trt, trial2_trt, container) %>%
-  summarise(slope = coef(lm(pdsa ~ day))[["day"]], .groups = "drop") %>%
+  summarize(slope = coef(lm(pdsa ~ day))[["day"]], .groups = "drop") %>%
   mutate(
     trial1_trt = factor(trial1_trt, levels = trt_levels),
     trial2_trt = factor(trial2_trt, levels = trt_levels)
@@ -370,7 +424,7 @@ slopes2 <- g2 %>%
 
 fig6_summ <- slopes2 %>%
   group_by(trial1_trt, trial2_trt) %>%
-  summarise(
+  summarize(
     est = mean(slope),
     ci  = list(boot_ci_containers(slope)),
     n_cont = n(),
@@ -384,12 +438,12 @@ fig6_summ <- slopes2 %>%
   )
 
 dodge <- position_dodge(width = 0.6)
-p6 <- ggplot(fig6_summ, aes(trial2_trt, est, colour = trial1_trt, group = trial1_trt)) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey40") +
+p6 <- ggplot(fig6_summ, aes(trial2_trt, est, color = trial1_trt, group = trial1_trt)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
   geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.2, position = dodge) +
   geom_point(aes(shape = trial1_trt, fill = trial1_trt), size = 2.6, stroke = 0.7,
              position = dodge) +
-  scale_colour_manual(values = pal, name = "First-trial schedule",
+  scale_color_manual(values = pal, name = "First-trial schedule",
                       drop = TRUE, limits = c("Daily", "Every Second", "Every Fourth")) +
   scale_fill_manual(values = pal, name = "First-trial schedule",
                     drop = TRUE, limits = c("Daily", "Every Second", "Every Fourth")) +
@@ -427,7 +481,7 @@ report("FIG 3  rhythm: cycle-day means (lacerates/polyp/day) + 95% CI",
 
 cat("\n==== FIG 4  daily time-series summary (per treatment) ====\n")
 ts_summ <- ts %>% group_by(treatment) %>%
-  summarise(mean_daily = mean(lac), min_daily = min(lac), max_daily = max(lac),
+  summarize(mean_daily = mean(lac), min_daily = min(lac), max_daily = max(lac),
             .groups = "drop")
 print(as.data.frame(ts_summ), row.names = FALSE, digits = 4)
 

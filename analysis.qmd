@@ -8,7 +8,7 @@ format:
     df-print: paged
 ---
 
-Reproducible analysis of the *Cylista elegans* feeding-frequency experiment. The cleaned datasets in `data/clean/` (variable definitions in `README.md`) are analyzed here; the six publication figures are produced by `make_figures.R`.
+Reproducible analysis of the *Cylista elegans* feeding-frequency experiment. The cleaned datasets in `data/clean/` (variable definitions in `README.md`) are analyzed here; the six publication figures are produced by `make_figures.R`. The container (five polyps) is the experimental unit throughout. Every confidence interval is a percentile interval from 2,000 bootstrap resamples of containers within each schedule (seed 42), with the model refitted to each resample.
 
 ```{r setup}
 #| message: false
@@ -26,9 +26,8 @@ trt_lv <- c("Daily", "Every Second", "Every Fourth", "Unfed")
 ```{r ana-setup}
 #| message: false
 #| warning: false
-# Read the cleaned datasets and define modeling helpers.
-library(lme4); library(glmmTMB); library(emmeans); library(survival)
-set.seed(42)
+# Read the cleaned datasets and define modeling and bootstrap helpers.
+library(glmmTMB); library(emmeans); library(survival)
 gt1  <- read_csv("data/clean/growth_trial1.csv", show_col_types = FALSE) |> mutate(treatment = factor(treatment, levels = trt_lv))
 gt2  <- read_csv("data/clean/growth_trial2.csv", show_col_types = FALSE) |> mutate(across(c(trial1_trt, trial2_trt), ~factor(.x, levels = trt_lv)))
 rt1  <- read_csv("data/clean/reproduction_trial1.csv", show_col_types = FALSE) |> mutate(treatment = factor(treatment, levels = trt_lv))
@@ -36,29 +35,105 @@ rt2  <- read_csv("data/clean/reproduction_trial2.csv", show_col_types = FALSE) |
 sv1  <- read_csv("data/clean/survival_trial1.csv", show_col_types = FALSE) |> mutate(treatment = factor(treatment, levels = trt_lv))
 nbglm <- function(f, d) glmmTMB(f, family = nbinom2, data = d)
 interval_of <- function(tr) c(`Daily` = 1L, `Every Second` = 2L, `Every Fourth` = 4L, `Unfed` = NA_integer_)[as.character(tr)]
+lrt <- function(m0, m1) { a <- anova(m0, m1); c(chisq = a$Chisq[2], df = a$`Chi Df`[2], p = a$`Pr(>Chisq)`[2]) }
+
+B <- 2000
+# Resample containers within each level of `by`, apply `stat`, return the B results (one column each).
+boot_within <- function(d, by, stat) {
+  set.seed(42)
+  replicate(B, stat(d |> group_by({{ by }}) |> slice_sample(prop = 1, replace = TRUE) |> ungroup()))
+}
+pci <- function(x) quantile(x, c(0.025, 0.975))
+# NB coefficients, or Poisson ones when a resample is no more variable than Poisson: the NB dispersion then
+# runs to its boundary (false convergence), where the NB estimate equals the Poisson estimate.
+n_boundary <- 0
+nb_coef <- function(f, d) {
+  m <- suppressWarnings(glmmTMB(f, family = nbinom2, data = d))
+  if (m$fit$convergence == 0) return(fixef(m)$cond)
+  n_boundary <<- n_boundary + 1
+  coef(glm(f, family = poisson, data = d))
+}
 ```
 
-## Growth rate
+## First trial: growth
 
 ```{r ana-growth}
-# Per-container slope ANOVA, then a linear mixed model.
-g_slopes <- gt1 |> group_by(container, treatment) |> summarise(slope = coef(lm(pdsa ~ day))[2], .groups = "drop")
-g_aov <- aov(slope ~ treatment, g_slopes); g_init <- aov(pdsa ~ treatment, filter(gt1, day == 0))
-m_growth <- lmer(pdsa ~ treatment * day + (1 | container), gt1)         # random slope was singular -> intercept only
-g_trends <- emtrends(m_growth, ~treatment, var = "day")
-summary(g_trends)
+# Per-container PDSA slope (mm2 per day) and starting size; ANOVA with Tukey comparisons.
+g_slopes <- gt1 |> group_by(container, treatment) |>
+  summarize(slope = coef(lm(pdsa ~ day))[2], rslope = coef(lm(log(pdsa) ~ day))[2],
+            init = pdsa[day == 0], .groups = "drop")
+g_aov <- aov(slope ~ treatment, g_slopes)
+summary(g_aov); TukeyHSD(g_aov)
+g_slopes |> group_by(treatment) |> summarize(slope = mean(slope), init = mean(init))
+
+# Daily versus every second day: pooled t test, bootstrapped difference, minimum detectable difference.
+d2 <- g_slopes |> filter(treatment %in% c("Daily", "Every Second")) |> mutate(treatment = droplevels(treatment))
+t_abs <- t.test(slope ~ treatment, d2, var.equal = TRUE)
+gdiff <- function(d) mean(d$slope[d$treatment == "Daily"]) - mean(d$slope[d$treatment == "Every Second"])
+gdiff_ci <- pci(boot_within(d2, treatment, gdiff))
+mdd <- power.t.test(n = 10, sd = sqrt(mean(tapply(d2$slope, d2$treatment, var))), sig.level = 0.05, power = 0.80)$delta
+t_rel <- t.test(rslope ~ treatment, d2, var.equal = TRUE)            # proportional (log-PDSA) growth
+
+# Starting size: differs among schedules only through the unfed containers; size-adjusted fed comparison.
+init_aov <- aov(init ~ treatment, g_slopes)
+init_tuk <- TukeyHSD(init_aov)$treatment
+fed <- g_slopes |> filter(treatment != "Unfed") |> mutate(treatment = droplevels(treatment))
+g_adj <- as.data.frame(pairs(emmeans(lm(slope ~ treatment + init, fed), ~ treatment)))
+
+cat(sprintf("Daily vs every second: t(%.0f) = %.2f, p = %.3f; difference %.3f (95%% CI %.3f to %.3f); MDD %.3f (%.0f%% of every-second rate)\n",
+            t_abs$parameter, t_abs$statistic, t_abs$p.value, gdiff(d2), gdiff_ci[1], gdiff_ci[2],
+            mdd, 100 * mdd / mean(d2$slope[d2$treatment == "Every Second"])))
+cat(sprintf("Proportional growth: t(%.0f) = %.2f, p = %.3f | size-adjusted difference %.3f, Tukey p = %.3f\n",
+            t_rel$parameter, t_rel$statistic, t_rel$p.value, g_adj$estimate[1], g_adj$p.value[1]))
 ```
 
-## Total asexual reproduction
+```{r ana-growth-validation}
+ga <- summary(g_aov)[[1]]
+stopifnot(round(ga$`F value`[1], 1) == 97.3, round(t_abs$statistic, 2) == 1.63, round(t_abs$p.value, 3) == 0.122,
+          all(round(gdiff_ci, 3) == c(-0.001, 0.030)), round(mdd, 3) == 0.025,
+          round(t_rel$p.value, 3) == 0.514, round(g_adj$estimate[1], 3) == 0.018, round(g_adj$p.value[1], 3) == 0.061)
+ia <- summary(init_aov)[[1]]
+stopifnot(round(ia$`F value`[1], 2) == 4.16, round(ia$`Pr(>F)`[1], 3) == 0.013,
+          min(init_tuk[!grepl("Unfed", rownames(init_tuk)), "p adj"]) > 0.39)   # fed schedules alike in starting size
+```
+
+## First trial: total laceration
 
 ```{r ana-reproduction-magnitude}
-# Negative-binomial GLM with an anemone-days offset for unequal exposure.
-mag <- rt1 |> group_by(container, treatment) |> summarise(total = sum(count), anemday = sum(n_alive), .groups = "drop")
-r_aov <- aov(sqrt(total) ~ treatment, mag)                                              # reproduce
+# Negative-binomial GLM with a polyp-days offset for unequal exposure; Wald z tests of rate ratios (Tukey).
+mag <- rt1 |> group_by(container, treatment) |> summarize(total = sum(count), anemday = sum(n_alive), .groups = "drop")
 m_rep <- glmmTMB(total ~ treatment, family = nbinom2, offset = log(anemday), data = mag)
 m_rep_pois <- glmmTMB(total ~ treatment, family = poisson, offset = log(anemday), data = mag)
-rep_emm <- emmeans(m_rep, ~treatment, type = "response", offset = log(100))             # lacerates per 100 anemone-days
-summary(emmeans(m_rep, pairwise ~ treatment, type = "response")$contrasts)
+rep_pairs <- as.data.frame(summary(emmeans(m_rep, pairwise ~ treatment, type = "response")$contrasts))
+summary(emmeans(m_rep, ~treatment, type = "response", offset = log(100)))    # lacerates per 100 polyp-days
+rep_pairs
+
+# Bootstrapped 95% CIs of all six rate ratios.
+rates1 <- function(d) setNames(exp(nb_coef(total ~ 0 + treatment + offset(log(anemday)), d)), trt_lv)
+ratios_of <- function(r) c(`Daily/Every Second` = r[["Daily"]] / r[["Every Second"]],
+                           `Daily/Every Fourth` = r[["Daily"]] / r[["Every Fourth"]],
+                           `Every Second/Every Fourth` = r[["Every Second"]] / r[["Every Fourth"]],
+                           `Daily/Unfed` = r[["Daily"]] / r[["Unfed"]],
+                           `Every Second/Unfed` = r[["Every Second"]] / r[["Unfed"]],
+                           `Every Fourth/Unfed` = r[["Every Fourth"]] / r[["Unfed"]])
+rr1 <- ratios_of(rates1(mag))
+n_boundary <- 0
+rr1_boot <- boot_within(mag, treatment, function(d) ratios_of(rates1(d)))
+cat("Resamples at the NB boundary:", n_boundary, "of", B, "\n")
+rr1_tab <- tibble(contrast = names(rr1), ratio = rr1,
+                  lo = apply(rr1_boot, 1, quantile, 0.025), hi = apply(rr1_boot, 1, quantile, 0.975))
+rr1_tab
+```
+
+```{r ana-reproduction-validation}
+stopifnot(AIC(m_rep) < AIC(m_rep_pois))                                                 # overdispersed -> NB
+fedfed <- rep_pairs |> filter(!grepl("Unfed", contrast)); vsunfed <- rep_pairs |> filter(grepl("Unfed", contrast))
+stopifnot(max(abs(fedfed$z.ratio)) <= 1.72, round(min(fedfed$p.value), 3) >= 0.317,
+          min(abs(vsunfed$z.ratio)) >= 3.13, round(max(vsunfed$p.value), 3) <= 0.009)
+rt <- rr1_tab |> mutate(across(c(ratio, lo, hi), ~ round(.x, 2)))
+stopifnot(all(rt$ratio[1:3] == c(0.84, 0.85, 1.02)), all(rt$lo[1:3] == c(0.70, 0.72, 0.82)),
+          all(rt$hi[1:3] == c(1.01, 1.02, 1.26)), all(rt$ratio[4:6] >= 1.45 & rt$ratio[4:6] <= 1.74),
+          min(rt$lo[4:6]) == 1.18)
 ```
 
 ## Feeding efficiency
@@ -85,10 +160,11 @@ tsf_fits <- map(c("Every Second", "Every Fourth"), function(tr) {
 })
 names(tsf_fits) <- c("Every Second", "Every Fourth")
 dd <- rt1 |> filter(treatment == "Daily") |> mutate(dsf = factor(day %% 2))
-daily_ctrl_p <- anova(nbglm(count ~ 1 + (1 | container), dd), nbglm(count ~ dsf + (1 | container), dd))$`Pr(>Chisq)`[2]
-cat("Entrainment LRT p — Every Second:", signif(tsf_fits[["Every Second"]]$p, 3),
+daily_ctrl <- lrt(nbglm(count ~ 1 + (1 | container), dd), nbglm(count ~ dsf + (1 | container), dd))
+cat("Entrainment LRT p: Every Second:", signif(tsf_fits[["Every Second"]]$p, 3),
     "| Every Fourth:", signif(tsf_fits[["Every Fourth"]]$p, 3),
-    "| Daily control:", signif(daily_ctrl_p, 3), "\n")
+    sprintf("| Daily control: chi2(%d) = %.2f, p = %.3f\n", daily_ctrl[["df"]], daily_ctrl[["chisq"]], daily_ctrl[["p"]]))
+stopifnot(round(daily_ctrl[["chisq"]], 2) == 0.90, round(daily_ctrl[["p"]], 3) == 0.344)
 ```
 
 ### Autocorrelation robustness
@@ -108,7 +184,7 @@ ar1_dat <- function(tr, k) rt1 |> filter(treatment == tr) |>
 ar1_fits <- list(`Every Second` = ar1_pair(ar1_dat("Every Second", 2L)),
                  `Every Fourth` = ar1_pair(ar1_dat("Every Fourth", 4L)))
 ar1_daily <- ar1_pair(ar1_dat("Daily", 2L))
-cat(sprintf("AR1-corrected entrainment LRT — Every Second: chi2(%d)=%.1f | Every Fourth: chi2(%d)=%.1f | Daily control p=%.2f\n",
+cat(sprintf("AR1-corrected entrainment LRT: Every Second: chi2(%d)=%.1f | Every Fourth: chi2(%d)=%.1f | Daily control p=%.2f\n",
             ar1_fits[["Every Second"]]$df, ar1_fits[["Every Second"]]$chisq,
             ar1_fits[["Every Fourth"]]$df, ar1_fits[["Every Fourth"]]$chisq, ar1_daily$p))
 ```
@@ -124,85 +200,143 @@ surv_times <- sv1 |> arrange(container, day) |> group_by(container, treatment) |
     tibble(time = c(rep(ev$day, ev$k), rep(35, final)), event = c(rep(1, sum(ev$k)), rep(0, final)))
   }) |> ungroup()
 stopifnot(sum(surv_times$event) == 21,
-          surv_times |> filter(event == 1) |> summarise(u = all(treatment == "Unfed")) |> pull())
+          surv_times |> filter(event == 1) |> summarize(u = all(treatment == "Unfed")) |> pull())
 ```
 
-## Trial 2: feeding history
+## Second trial: design
 
-```{r ana-trial2}
-# Trial-2 convergence and feeding-history effects (Holm-corrected across four tests).
-m_growth_t2 <- lmer(pdsa ~ trial1_trt * trial2_trt * day + (1 | container), gt2)
+```{r ana-trial2-design}
+# Containers in each combination of first- and second-trial schedule (Table 1).
+design_t2 <- rt2 |> distinct(container, trial1_trt, trial2_trt) |> count(trial1_trt, trial2_trt) |>
+  pivot_wider(names_from = trial2_trt, values_from = n, values_fill = 0)
+design_t2
+stopifnot(n_distinct(rt2$container) == 40,
+          all(as.matrix(design_t2[design_t2$trial1_trt != "Unfed", -1]) == matrix(c(3, 2, 3, 2), 3, 4, byrow = TRUE)))
+```
+
+## Second trial: growth
+
+```{r ana-trial2-growth}
+# Per-container slope ~ current schedule + starting size + first-trial schedule (ANCOVA, drop-one F tests),
+# and the partial correlation of starting size and growth within the current schedule.
 g2sl <- gt2 |> group_by(container, trial1_trt, trial2_trt) |>
-  summarise(slope = coef(lm(pdsa ~ day))[2], init = pdsa[day == 0], .groups = "drop")
-g2_hist_raw <- anova(lm(slope ~ trial2_trt, g2sl),         lm(slope ~ trial2_trt + trial1_trt, g2sl))
-g2_hist_cov <- anova(lm(slope ~ trial2_trt + init, g2sl), lm(slope ~ trial2_trt + init + trial1_trt, g2sl))
-r_init_slope <- cor(g2sl$init, g2sl$slope)
+  summarize(slope = coef(lm(pdsa ~ day))[2], init = pdsa[day == 0], .groups = "drop")
+g2_anc <- drop1(lm(slope ~ trial2_trt + init + trial1_trt, g2sl), test = "F")
+g2_anc
+g2sl |> group_by(trial2_trt) |> summarize(n = n(), slope = mean(slope))
+g2sl |> group_by(trial1_trt) |> summarize(init = mean(init), slope = mean(slope))
+pcor <- function(d) cor(resid(lm(slope ~ trial2_trt, d)), resid(lm(init ~ trial2_trt, d)))
+pcor_ci <- pci(boot_within(g2sl, trial2_trt, pcor))
+cat(sprintf("Partial r(starting size, growth | current schedule) = %.2f (95%% CI %.2f to %.2f), n = %d containers\n",
+            pcor(g2sl), pcor_ci[1], pcor_ci[2], nrow(g2sl)))
+```
+
+```{r ana-trial2-growth-validation}
+stopifnot(round(g2_anc["trial2_trt", "F value"], 1) == 42.9, g2_anc["trial2_trt", "Df"] == 3,
+          round(g2_anc["trial1_trt", "F value"], 2) == 0.97, round(g2_anc["trial1_trt", "Pr(>F)"], 3) == 0.395,
+          round(g2_anc["init", "F value"], 2) == 3.14, round(g2_anc["init", "Pr(>F)"], 3) == 0.090,
+          round(pcor(g2sl), 2) == -0.73, all(round(pcor_ci, 2) == c(-0.86, -0.58)))
+```
+
+## Second trial: laceration
+
+```{r ana-trial2-laceration}
+# Previously fed containers only (the refed first-trial unfed containers have no counterpart on other schedules).
+# No second-trial deaths, so every container had 5 polyps x 35 d = 175 polyp-days and needs no offset.
 tot2 <- rt2 |> filter(trial1_trt != "Unfed") |> group_by(container, trial1_trt, trial2_trt) |>
-  summarise(total = sum(count), .groups = "drop") |> mutate(trial1_trt = droplevels(trial1_trt))
-rep_t2_main <- anova(glmmTMB(total ~ trial2_trt,              family = nbinom2, data = tot2),
-                     glmmTMB(total ~ trial2_trt + trial1_trt, family = nbinom2, data = tot2))
-rep_t2_int  <- anova(glmmTMB(total ~ trial1_trt + trial2_trt, family = nbinom2, data = tot2),
-                     glmmTMB(total ~ trial1_trt * trial2_trt, family = nbinom2, data = tot2))
+  summarize(total = sum(count), .groups = "drop") |>
+  mutate(trial1_trt = droplevels(trial1_trt)) |>
+  left_join(g2sl |> transmute(container = container + 10, init), by = "container")   # growth ids 1-30 = reproduction ids 11-40
+stopifnot(nrow(tot2) == 30, !anyNA(tot2$init),
+          all(as.character(tot2$trial1_trt) == as.character(g2sl$trial1_trt)),
+          all(as.character(tot2$trial2_trt) == as.character(g2sl$trial2_trt)))
+
+# Current schedule and starting size.
+m_size <- nbglm(total ~ init, tot2)
+m_cur  <- nbglm(total ~ trial2_trt + init, tot2)
+cur_lrt  <- lrt(m_size, m_cur)
+size_lrt <- lrt(nbglm(total ~ trial2_trt, tot2), m_cur)
+cur_pairs <- as.data.frame(summary(pairs(emmeans(m_cur, ~ trial2_trt, type = "response"))))
+cur_pairs
+
+# Size-adjusted rates per 100 polyp-days (at the mean starting size) and the starting-size rate ratio.
+tot2 <- tot2 |> mutate(cinit = init - mean(init))
+rates2 <- function(d) setNames(exp(nb_coef(total ~ 0 + trial2_trt + cinit, d)[1:4]) / 175 * 100, trt_lv)
+size_rr <- function(d) exp(nb_coef(total ~ trial2_trt + init, d)[["init"]])
+n_boundary <- 0
+rates2_boot <- boot_within(tot2, trial2_trt, rates2)
+cat("Rate resamples at the NB boundary:", n_boundary, "of", B, "\n")
+n_boundary <- 0
+size_boot <- boot_within(tot2, trial2_trt, size_rr)
+cat("Size rate-ratio resamples at the NB boundary:", n_boundary, "of", B, "\n")
+rates2_tab <- tibble(schedule = trt_lv, rate = rates2(tot2),
+                     lo = apply(rates2_boot, 1, quantile, 0.025), hi = apply(rates2_boot, 1, quantile, 0.975))
+daily_rr_boot <- apply(rates2_boot, 2, function(r) r[[1]] / r[-1])
+daily_rr_tab <- tibble(contrast = paste("Daily /", trt_lv[-1]), ratio = rates2(tot2)[[1]] / rates2(tot2)[-1],
+                       lo = apply(daily_rr_boot, 1, quantile, 0.025), hi = apply(daily_rr_boot, 1, quantile, 0.975))
+size_ci <- pci(size_boot)
+rates2_tab; daily_rr_tab
+cat(sprintf("Current schedule chi2(%d) = %.2f, p = %.2g | starting size RR = %.2f per mm2 (95%% CI %.2f to %.2f), chi2(%d) = %.2f, p = %.2g\n",
+            cur_lrt[["df"]], cur_lrt[["chisq"]], cur_lrt[["p"]], size_rr(tot2), size_ci[1], size_ci[2],
+            size_lrt[["df"]], size_lrt[["chisq"]], size_lrt[["p"]]))
+```
+
+```{r ana-trial2-laceration-validation}
+stopifnot(round(cur_lrt[["chisq"]], 2) == 24.56, cur_lrt[["p"]] < 0.001,
+          round(size_lrt[["chisq"]], 2) == 12.46, size_lrt[["p"]] < 0.001,
+          round(size_rr(tot2), 2) == 1.14, all(round(size_ci, 2) == c(1.06, 1.23)))
+r2 <- rates2_tab |> mutate(across(c(rate, lo, hi), ~ round(.x, 1)))
+stopifnot(all(r2$rate == c(17.8, 23.8, 27.4, 28.2)), all(r2$lo == c(16.0, 20.1, 24.8, 24.7)),
+          all(r2$hi == c(19.9, 27.9, 30.2, 31.5)))
+stopifnot(all(round(range(daily_rr_tab$ratio), 2) == c(0.63, 0.75)), round(max(daily_rr_tab$hi), 2) == 0.91)
+vs_daily <- grepl("^Daily", cur_pairs$contrast)
+stopifnot(round(max(cur_pairs$p.value[vs_daily]), 3) <= 0.007, round(min(cur_pairs$p.value[!vs_daily]), 3) >= 0.231)
+```
+
+## Second trial: feeding history
+
+```{r ana-trial2-history}
+# Four tests of whether first-trial feeding left a trace, Holm-adjusted together: the history main effect and its
+# interaction with the current schedule on size-adjusted totals, and the history x day-in-cycle interaction
+# under each current cyclic schedule.
+hist_main <- lrt(nbglm(total ~ trial2_trt + init, tot2), nbglm(total ~ trial2_trt + init + trial1_trt, tot2))
+hist_int  <- lrt(nbglm(total ~ trial2_trt + init + trial1_trt, tot2), nbglm(total ~ trial2_trt * trial1_trt + init, tot2))
 conv <- map_dfr(c("Every Second", "Every Fourth"), function(tr2) {
   k <- interval_of(tr2)
   d <- rt2 |> filter(trial2_trt == tr2, trial1_trt != "Unfed") |>
     mutate(dsf = factor(day %% k), trial1_trt = droplevels(trial1_trt))
   m <- nbglm(count ~ dsf + (1 | container), d)
-  a_cyc  <- anova(nbglm(count ~ 1 + (1 | container), d), m)
-  a_hist <- anova(m, nbglm(count ~ dsf * trial1_trt + (1 | container), d))
-  tibble(trial2 = tr2, cycle_p = a_cyc$`Pr(>Chisq)`[2],
-         history_chisq = a_hist$Chisq[2], history_df = a_hist$`Chi Df`[2], history_p = a_hist$`Pr(>Chisq)`[2])
+  a_cyc  <- lrt(nbglm(count ~ 1 + (1 | container), d), m)
+  a_hist <- lrt(m, nbglm(count ~ dsf * trial1_trt + (1 | container), d))
+  tibble(trial2 = tr2, cycle_p = a_cyc[["p"]],
+         history_chisq = a_hist[["chisq"]], history_df = a_hist[["df"]], history_p = a_hist[["p"]])
 })
-history_p <- c(magnitude_main        = rep_t2_main$`Pr(>Chisq)`[2],
-               magnitude_interaction = rep_t2_int$`Pr(>Chisq)`[2],
-               rhythm_every_second   = conv$history_p[conv$trial2 == "Every Second"],
-               rhythm_every_fourth   = conv$history_p[conv$trial2 == "Every Fourth"])
-history_holm <- p.adjust(history_p, method = "holm")
-cat(sprintf("Trial-2 growth carryover: raw F(%d,%d) = %.2f (p = %.4f) -> +starting-size covariate F(%d,%d) = %.2f (p = %.2f); r(init, slope) = %.2f\n",
-            g2_hist_raw$Df[2], g2_hist_raw$Res.Df[2], g2_hist_raw$F[2], g2_hist_raw$`Pr(>F)`[2],
-            g2_hist_cov$Df[2], g2_hist_cov$Res.Df[2], g2_hist_cov$F[2], g2_hist_cov$`Pr(>F)`[2], r_init_slope))
-cat(sprintf("Trial-2 reproduction magnitude: main chi2(%d) = %.2f; interaction chi2(%d) = %.2f\n",
-            rep_t2_main$`Chi Df`[2], rep_t2_main$Chisq[2], rep_t2_int$`Chi Df`[2], rep_t2_int$Chisq[2]))
-print(conv); print(round(rbind(raw = history_p, holm = history_holm), 4))
+history <- tibble(test = c("history main effect", "history x current schedule",
+                           "rhythm history, every second", "rhythm history, every fourth"),
+                  chisq = c(hist_main[["chisq"]], hist_int[["chisq"]], conv$history_chisq),
+                  df = c(hist_main[["df"]], hist_int[["df"]], conv$history_df),
+                  p = c(hist_main[["p"]], hist_int[["p"]], conv$history_p)) |>
+  mutate(holm = p.adjust(p, method = "holm"))
+conv; history
 ```
 
-## Robustness checks
+```{r ana-trial2-history-validation}
+stopifnot(all(conv$cycle_p < 0.001))                                    # period tracks the current schedule
+h <- history |> mutate(chisq = round(chisq, 2), p = round(p, 3), holm = round(holm, 3))
+stopifnot(all(h$chisq == c(2.86, 11.39, 2.76, 16.95)), all(h$df == c(2, 6, 4, 8)),
+          all(h$p == c(0.240, 0.077, 0.599, 0.031)), all(h$holm == c(0.479, 0.231, 0.599, 0.122)))
+```
 
-```{r ana-robustness}
-#| label: ana-robustness
-#| message: false
-#| warning: false
-# Growth equivalence across metrics and an equivalence (TOST) test on fed-fed rate ratios.
-library(glmmTMB); library(emmeans); library(lme4)
-trt_lv <- c("Daily", "Every Second", "Every Fourth", "Unfed")
-g1 <- read_csv("data/clean/growth_trial1.csv", show_col_types = FALSE) |>
-  mutate(treatment = factor(treatment, levels = trt_lv))
-r1 <- read_csv("data/clean/reproduction_trial1.csv", show_col_types = FALSE) |>
-  mutate(treatment = factor(treatment, levels = trt_lv))
+## Second trial: recovery of the refed survivors
 
-gsl <- g1 |> group_by(container, treatment) |>
-  summarise(slope = coef(lm(pdsa ~ day))[2], rslope = coef(lm(log(pdsa) ~ day))[2],
-            init = pdsa[day == 0], .groups = "drop")
-d2  <- gsl |> filter(treatment %in% c("Daily", "Every Second")) |> mutate(treatment = droplevels(treatment))
-fed <- gsl |> filter(treatment != "Unfed") |> mutate(treatment = droplevels(treatment))
-t_abs <- t.test(slope  ~ treatment, d2, var.equal = TRUE)              # pooled t-test, df = 18 (the manuscript's t(18))
-p_abs <- t_abs$p.value                                                 # absolute PDSA slope
-p_rel <- t.test(rslope ~ treatment, d2, var.equal = TRUE)$p.value      # relative (log-PDSA) growth
-p_cov <- as.data.frame(pairs(emmeans(lm(slope ~ treatment + init, fed), ~ treatment)))[1, "p.value"]
-r_is  <- cor(fed$init, fed$slope)                 # initial-size <-> growth confound
-cat(sprintf("Growth daily vs every-second (per-container slope): t(%.0f) = %.2f, p = %.3f\n",
-            t_abs$parameter, t_abs$statistic, p_abs))
-print(tibble(check = c("p_absolute", "p_relative", "p_initsize_adj", "r_init_slope"),
-             value = round(c(p_abs, p_rel, p_cov, r_is), 3)))
-
-mag <- r1 |> group_by(container, treatment) |>
-  summarise(total = sum(count), anemday = sum(n_alive), .groups = "drop")
-m_rep  <- glmmTMB(total ~ treatment, family = nbinom2, offset = log(anemday), data = mag)
-ratios <- as.data.frame(summary(pairs(emmeans(m_rep, ~ treatment, type = "response"),
-            type = "response"), level = 0.90, infer = c(TRUE, TRUE)))
-fedfed <- ratios |> filter(!grepl("Unfed", contrast)) |>
-  mutate(equiv_1.5x = asymp.LCL > 1 / 1.5 & asymp.UCL < 1.5)
-print(fedfed[, c("contrast", "ratio", "asymp.LCL", "asymp.UCL", "equiv_1.5x")])
-
-stopifnot(p_abs > 0.05, p_rel > 0.05, p_cov > 0.05, abs(r_is) < 0.15, sum(fedfed$equiv_1.5x) >= 2)
+```{r ana-trial2-refed}
+# The ten first-trial unfed containers (29 surviving polyps), fed daily in the second trial; no deaths.
+refed <- rt2 |> filter(trial1_trt == "Unfed")
+refed_week <- refed |> mutate(week = (day - 1) %/% 7 + 1) |> group_by(week) |> summarize(lacerates = sum(count))
+refed_week
+refed_rate <- 100 * sum(refed$count) / (29 * 35)
+cat(sprintf("Refed survivors: %.1f lacerates per 100 polyp-days (previously fed, daily: %.1f)\n",
+            refed_rate, rates2(tot2)[["Daily"]]))
+stopifnot(n_distinct(refed$container) == 10, refed_week$lacerates[1] == 3, refed_week$lacerates[5] == 33,
+          round(refed_rate) == 9)
 ```
