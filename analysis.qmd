@@ -189,6 +189,109 @@ cat(sprintf("AR1-corrected entrainment LRT: Every Second: chi2(%d)=%.1f | Every 
             ar1_fits[["Every Fourth"]]$df, ar1_fits[["Every Fourth"]]$chisq, ar1_daily$p))
 ```
 
+### Four-day pattern under daily feeding
+
+Daily-fed anemones were also tested for three- and four-day cycles. The phase of the four-day cycle is `day %% 4`; in the first trial, phase 1 is the count taken the day after each every-fourth-day meal.
+
+```{r ana-daily-cycles}
+# Daily-fed, first trial: 2-, 3-, and 4-day cycles, each without and with an AR1 term. The 3- and 4-day AR1 fits
+# use the default optimizer (BFGS does not reach a positive-definite Hessian for them).
+cyc_dat <- function(d, k) d |> mutate(ph = factor(day %% k), dayf = numFactor(day), container = factor(container))
+daily_cyc <- map_dfr(2:4, function(k) {
+  d <- cyc_dat(rt1 |> filter(treatment == "Daily"), k)
+  a <- lrt(nbglm(count ~ 1 + (1 | container), d), nbglm(count ~ ph + (1 | container), d))
+  ctl <- if (k == 2) ar1_bfgs else glmmTMBControl()
+  m1 <- glmmTMB(count ~ ph + ar1(dayf + 0 | container), family = nbinom2, data = d, control = ctl)
+  m0 <- glmmTMB(count ~ 1  + ar1(dayf + 0 | container), family = nbinom2, data = d, control = ctl)
+  b <- lrt(m0, m1)
+  tibble(period = k, chisq = a[["chisq"]], df = a[["df"]], p = a[["p"]],
+         ar1_chisq = b[["chisq"]], ar1_p = b[["p"]], ar1_pdHess = isTRUE(m1$sdr$pdHess) && isTRUE(m0$sdr$pdHess))
+})
+daily_cyc
+
+# Laceration per polyp-day by phase of the four-day cycle, every schedule, first trial.
+phase_rates <- rt1 |> mutate(ph = day %% 4) |> group_by(treatment, ph) |>
+  summarize(rate = sum(count) / sum(n_alive), .groups = "drop") |>
+  pivot_wider(names_from = ph, values_from = rate, names_prefix = "ph")
+phase_rates
+
+# Second trial: the four-day pattern under current daily feeding, and whether it depends on first-trial schedule.
+d2 <- cyc_dat(rt2 |> filter(trial2_trt == "Daily", trial1_trt != "Unfed") |> mutate(trial1_trt = droplevels(trial1_trt)), 4)
+t2_daily_cyc <- lrt(nbglm(count ~ 1 + (1 | container), d2), nbglm(count ~ ph + (1 | container), d2))
+t2_daily_hist <- lrt(nbglm(count ~ ph + trial1_trt + (1 | container), d2), nbglm(count ~ ph * trial1_trt + (1 | container), d2))
+t2_phase <- rt2 |> filter(trial1_trt != "Unfed", trial2_trt %in% c("Daily", "Every Fourth")) |> mutate(ph = day %% 4) |>
+  group_by(trial2_trt, ph) |> summarize(mean_count = mean(count), .groups = "drop")
+t2_phase
+
+# Every-fourth-day versus daily feeding, first trial: schedule x phase, and the depth of the dip on phase 1
+# relative to the mean of the other three phases (log scale), with its bootstrap CI.
+d14 <- rt1 |> filter(treatment %in% c("Daily", "Every Fourth")) |>
+  mutate(ph = factor(day %% 4), trt = factor(as.character(treatment), levels = c("Daily", "Every Fourth")))
+sched_phase <- lrt(nbglm(count ~ trt + ph + (1 | container), d14), nbglm(count ~ trt * ph + (1 | container), d14))
+dip_depth <- function(d) {
+  b <- fixef(nbglm(count ~ trt * ph + (1 | container), d))$cond
+  lp <- function(tr, p) unname(b["(Intercept)"] + (if (p > 0) b[paste0("ph", p)] else 0) +
+          (if (tr == "Every Fourth") b["trtEvery Fourth"] + (if (p > 0) b[paste0("trtEvery Fourth:ph", p)] else 0) else 0))
+  dd <- sapply(c("Daily", "Every Fourth"), function(tr) lp(tr, 1) - mean(c(lp(tr, 0), lp(tr, 2), lp(tr, 3))))
+  c(daily = exp(dd[[1]]), fourth = exp(dd[[2]]), ratio = exp(dd[[1]] - dd[[2]]))
+}
+# Resample whole containers within schedule (each container's 35 days travel together).
+set.seed(42)
+ids14 <- d14 |> distinct(trt, container)
+dip_boot <- replicate(B, {
+  pick <- ids14 |> group_by(trt) |> slice_sample(prop = 1, replace = TRUE) |>
+    mutate(newc = row_number() + 100 * as.integer(trt)) |> ungroup()
+  bd <- pick |> inner_join(d14, by = c("trt", "container"), relationship = "many-to-many") |> mutate(container = newc)
+  dip_depth(bd)
+})
+dip_est <- dip_depth(d14)
+dip_ci <- apply(dip_boot, 1, pci)
+cat(sprintf("Schedule x phase chi2(%d) = %.2f, p = %.3f | dip depth: every fourth %.2f (%.2f to %.2f), daily %.2f (%.2f to %.2f), ratio %.2f (%.2f to %.2f)\n",
+            sched_phase[["df"]], sched_phase[["chisq"]], sched_phase[["p"]],
+            dip_est[["fourth"]], dip_ci[1, "fourth"], dip_ci[2, "fourth"], dip_est[["daily"]], dip_ci[1, "daily"],
+            dip_ci[2, "daily"], dip_est[["ratio"]], dip_ci[1, "ratio"], dip_ci[2, "ratio"]))
+```
+
+```{r ana-daily-cycles-validation}
+dc <- daily_cyc |> mutate(chisq = round(chisq, 2), p = round(p, 3), ar1_chisq = round(ar1_chisq, 2), ar1_p = round(ar1_p, 3))
+stopifnot(all(dc$ar1_pdHess),                                                      # all six fits converged
+          dc$chisq[1] == 0.90, dc$p[1] == 0.344, dc$ar1_chisq[1] == 0.89, dc$ar1_p[1] == 0.345,
+          dc$chisq[2] == 2.59, dc$p[2] == 0.273, dc$ar1_p[2] == 0.273,
+          round(daily_cyc$chisq[3], 1) == 28.7, daily_cyc$p[3] < 0.001,
+          round(daily_cyc$ar1_chisq[3], 1) == 28.7, daily_cyc$ar1_p[3] < 0.001)
+pr <- phase_rates |> mutate(across(starts_with("ph"), ~ round(.x, 2)))
+stopifnot(pr$ph1[pr$treatment == "Daily"] == 0.08,                                 # daily dip on phase 1
+          all(range(unlist(pr[pr$treatment == "Daily", c("ph0", "ph2", "ph3")])) == c(0.18, 0.27)),
+          pr$ph1[pr$treatment == "Every Second"] == 0.14, pr$ph3[pr$treatment == "Every Second"] == 0.20,
+          which.min(unlist(phase_rates[phase_rates$treatment == "Unfed", -1])) != 2)  # unfed: phase 1 not lowest
+stopifnot(round(t2_daily_cyc[["chisq"]], 1) == 11.8, round(t2_daily_cyc[["p"]], 3) == 0.008,
+          round(t2_daily_hist[["chisq"]], 2) == 7.57, round(t2_daily_hist[["p"]], 3) == 0.271,
+          with(t2_phase, ph[trial2_trt == "Daily"][which.min(mean_count[trial2_trt == "Daily"])] ==
+                         ph[trial2_trt == "Every Fourth"][which.min(mean_count[trial2_trt == "Every Fourth"])]))
+stopifnot(round(sched_phase[["chisq"]], 1) == 13.1, round(sched_phase[["p"]], 3) == 0.004,
+          round(dip_est[["fourth"]], 2) == 0.15, round(dip_est[["daily"]], 2) == 0.37, round(dip_est[["ratio"]], 2) == 2.55,
+          all(round(dip_ci[, "fourth"], 2) == c(0.09, 0.21)), all(round(dip_ci[, "daily"], 2) == c(0.29, 0.49)),
+          all(round(dip_ci[, "ratio"], 2) == c(1.65, 4.53)))
+```
+
+The shared dip day (phase 1) falls on one of the two post-meal days of every-second-day feeding, so the two-day rhythm is re-tested with that day held in the model. Unfed anemones are tested for a dip on the same day, with the polyps alive as an offset because unfed anemones died; container-days with no living polyp are dropped.
+
+```{r ana-dip-checks}
+es <- rt1 |> filter(treatment == "Every Second") |>
+  mutate(dsf = factor(day %% 2), shared = as.integer(day %% 4 == 1), container = factor(container))
+es_alone <- lrt(nbglm(count ~ 1 + (1 | container), es), nbglm(count ~ dsf + (1 | container), es))
+es_held  <- lrt(nbglm(count ~ shared + (1 | container), es), nbglm(count ~ shared + dsf + (1 | container), es))
+un <- rt1 |> filter(treatment == "Unfed", n_alive > 0) |>
+  mutate(shared = as.integer(day %% 4 == 1), container = factor(container))
+un_dip <- lrt(nbglm(count ~ 1 + offset(log(n_alive)) + (1 | container), un),
+              nbglm(count ~ shared + offset(log(n_alive)) + (1 | container), un))
+cat(sprintf("Every second, 2-day rhythm: alone chi2(1) = %.2f | dip day held chi2(1) = %.2f, p = %.3f\nUnfed dip: chi2(1) = %.2f, p = %.3f\n",
+            es_alone[["chisq"]], es_held[["chisq"]], es_held[["p"]], un_dip[["chisq"]], un_dip[["p"]]))
+stopifnot(round(es_alone[["chisq"]], 1) == 15.9,
+          round(es_held[["chisq"]], 2) == 5.66, round(es_held[["p"]], 3) == 0.017,
+          round(un_dip[["chisq"]], 2) == 1.65, round(un_dip[["p"]], 3) == 0.199)
+```
+
 ## Survival
 
 ```{r ana-survival}
