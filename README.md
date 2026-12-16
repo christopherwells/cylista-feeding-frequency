@@ -18,7 +18,7 @@ R 4.6.1 with tidyverse 2.0.0, glmmTMB 1.1.14, emmeans 2.0.3, survival 3.8-6, ggp
 ## Cite
 Wells, C.D., Harris, L.G., 2026. Data and code for "Feeding frequency sets the rhythm of asexual reproduction in the sea anemone *Cylista elegans*." Zenodo. https://doi.org/10.5281/zenodo.21342761
 
-This DOI always resolves to the latest version; version 1.0.0 (https://doi.org/10.5281/zenodo.21342762) matches the manuscript as first submitted.
+This DOI always resolves to the latest version; version 1.0.0 (https://doi.org/10.5281/zenodo.21342762) matches the manuscript as first submitted, and version 1.1.0 matches the revised manuscript.
 
 ## License
 Code is released under the MIT License; the data under CC-BY-4.0. See `LICENSE`.

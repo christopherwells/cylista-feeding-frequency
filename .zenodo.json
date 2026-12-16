@@ -1,0 +1,11 @@
+{
+  "title": "Data and code for: Feeding frequency sets the rhythm of asexual reproduction in the sea anemone Cylista elegans",
+  "upload_type": "dataset",
+  "creators": [
+    {"name": "Wells, Christopher D.", "affiliation": "Bowdoin College", "orcid": "0000-0002-5945-6171"},
+    {"name": "Harris, Larry G.", "affiliation": "University of New Hampshire", "orcid": "0000-0003-0279-9971"}
+  ],
+  "description": "<p>Cleaned datasets and the R/Quarto analysis and figure code that reproduce every result and figure in Wells &amp; Harris, \"Feeding frequency sets the rhythm of asexual reproduction in the sea anemone&nbsp;<em>Cylista elegans</em>.\"</p>",
+  "license": "cc-by-4.0",
+  "keywords": ["Cylista elegans", "pedal laceration", "asexual reproduction", "sea anemone", "feeding"]
+}

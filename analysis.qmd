@@ -97,6 +97,17 @@ stopifnot(round(ia$`F value`[1], 2) == 4.16, round(ia$`Pr(>F)`[1], 3) == 0.013,
           min(init_tuk[!grepl("Unfed", rownames(init_tuk)), "p adj"]) > 0.39)   # fed schedules alike in starting size
 ```
 
+```{r ana-size-change}
+# Change in size over the 35 days: mean day-35 PDSA over mean day-0 PDSA, from the container means.
+size_change <- gt1 |> group_by(container, treatment) |>
+  summarize(start = pdsa[day == 0], end = pdsa[day == 35], .groups = "drop") |>
+  group_by(treatment) |> summarize(ratio = mean(end) / mean(start))
+size_change
+stopifnot(all(size_change$ratio[1:2] > 3),                              # daily and every second day: more than tripled
+          round(size_change$ratio[3], 1) == 2.0,                         # every fourth day: doubled
+          round(size_change$ratio[4], 1) == 0.8)                         # unfed survivors: about a fifth smaller
+```
+
 ## First trial: total laceration
 
 ```{r ana-reproduction-magnitude}
@@ -136,6 +147,54 @@ stopifnot(all(rt$ratio[1:3] == c(0.84, 0.85, 1.02)), all(rt$lo[1:3] == c(0.70, 0
           min(rt$lo[4:6]) == 1.18)
 ```
 
+## First trial: laceration by half
+
+```{r ana-halves-trial1}
+# Days 1 to 17 against days 18 to 35: lacerates summed per container and half, with the half's polyp-days as an
+# offset (container-halves with no living polyp dropped), in an NB GLMM with schedule x period and a random
+# intercept for each container.
+halves1 <- rt1 |> mutate(period = factor(if_else(day <= 17, "H1", "H2"))) |>
+  group_by(container, treatment, period) |> summarize(count = sum(count), pd = sum(n_alive), .groups = "drop") |>
+  filter(pd > 0) |> mutate(container = factor(container))
+m_half <- nbglm(count ~ treatment * period + offset(log(pd)) + (1 | container), halves1)
+half_int <- lrt(nbglm(count ~ treatment + period + offset(log(pd)) + (1 | container), halves1), m_half)
+# First-half comparisons among schedules (Tukey).
+half1_pairs <- as.data.frame(summary(pairs(emmeans(m_half, ~ treatment | period, type = "response")))) |>
+  filter(period == "H1")
+half1_pairs
+
+# Rates per 100 polyp-days in each half, and rate ratios of pooled rates with container bootstrap CIs.
+half_rates <- halves1 |> group_by(treatment, period) |> summarize(rate = 100 * sum(count) / sum(pd), .groups = "drop") |>
+  pivot_wider(names_from = period, values_from = rate)
+half_rates
+half_wide <- halves1 |> pivot_wider(id_cols = c(container, treatment), names_from = period,
+                                    values_from = c(count, pd), values_fill = 0)
+half_stats <- function(d) {
+  s <- d |> group_by(treatment) |> summarize(h1 = sum(count_H1) / sum(pd_H1), h2 = sum(count_H2) / sum(pd_H2), .groups = "drop")
+  h1 <- setNames(s$h1, s$treatment); h2 <- setNames(s$h2, s$treatment)
+  c(setNames(h2 / h1, paste(names(h1), "second/first half")),
+    `First half, Daily/Every Second` = h1[["Daily"]] / h1[["Every Second"]],
+    `First half, Daily/Every Fourth` = h1[["Daily"]] / h1[["Every Fourth"]])
+}
+half_boot <- boot_within(half_wide, treatment, half_stats)
+half_tab <- tibble(contrast = names(half_stats(half_wide)), ratio = half_stats(half_wide),
+                   lo = apply(half_boot, 1, quantile, 0.025), hi = apply(half_boot, 1, quantile, 0.975))
+half_tab
+cat(sprintf("Schedule x period: chi2(%d) = %.2f, p = %.2g\n", half_int[["df"]], half_int[["chisq"]], half_int[["p"]]))
+```
+
+```{r ana-halves-trial1-validation}
+stopifnot(round(half_int[["chisq"]], 2) == 48.45, half_int[["df"]] == 3, half_int[["p"]] < 0.001)
+hr <- half_rates |> mutate(across(c(H1, H2), ~ round(.x, 1)))
+stopifnot(hr$H1[hr$treatment == "Unfed"] == 18.7, hr$H2[hr$treatment == "Unfed"] == 6.6,
+          hr$H1[hr$treatment == "Daily"] == 12.1, hr$H2[hr$treatment == "Daily"] == 25.8)
+ht <- half_tab |> mutate(across(c(ratio, lo, hi), ~ round(.x, 2)))
+stopifnot(all(ht$ratio == c(2.13, 1.00, 1.07, 0.35, 0.53, 0.56)),
+          all(ht$lo == c(1.80, 0.75, 0.90, 0.22, 0.40, 0.43)),
+          all(ht$hi == c(2.55, 1.32, 1.29, 0.53, 0.71, 0.73)))
+stopifnot(round(max(half1_pairs$p.value[half1_pairs$contrast %in% c("Daily / Every Second", "Daily / Every Fourth")]), 3) <= 0.001)
+```
+
 ## Feeding efficiency
 
 ```{r ana-efficiency}
@@ -144,8 +203,17 @@ n_feeds <- c(`Daily` = 35, `Every Second` = 18, `Every Fourth` = 9)             
 eff <- g_slopes |> filter(treatment != "Unfed") |> mutate(treatment = droplevels(treatment),
          per_feeding = (slope * 35) / n_feeds[as.character(treatment)])
 eff_aov <- aov(per_feeding ~ treatment, eff)
-stopifnot(summary(eff_aov)[[1]][["Pr(>F)"]][1] < 0.05,
-          TukeyHSD(eff_aov)$treatment["Every Second-Daily","p adj"] < 0.05)             # daily < every-second
+eff_tuk <- TukeyHSD(eff_aov)$treatment
+eff |> group_by(treatment) |> summarize(per_feeding = mean(per_feeding))
+summary(eff_aov); eff_tuk
+```
+
+```{r ana-efficiency-validation}
+ea <- summary(eff_aov)[[1]]
+em <- eff |> group_by(treatment) |> summarize(m = round(mean(per_feeding), 3))
+stopifnot(round(ea$`F value`[1], 2) == 9.37, ea$`Pr(>F)`[1] < 0.001, all(em$m == c(0.091, 0.150, 0.135)),
+          round(max(eff_tuk[c("Every Second-Daily", "Every Fourth-Daily"), "p adj"]), 3) == 0.011,   # daily lowest
+          round(eff_tuk["Every Fourth-Every Second", "p adj"], 3) == 0.571)
 ```
 
 ## Rhythm of laceration
@@ -155,16 +223,25 @@ stopifnot(summary(eff_aov)[[1]][["Pr(>F)"]][1] < 0.05,
 tsf_fits <- map(c("Every Second", "Every Fourth"), function(tr) {
   k <- interval_of(tr); d <- rt1 |> filter(treatment == tr) |> mutate(dsf = factor(day %% k))
   m <- nbglm(count ~ dsf + (1 | container), d); m0 <- nbglm(count ~ 1 + (1 | container), d)
-  list(treatment = tr, model = m, p = anova(m0, m)$`Pr(>Chisq)`[2],
+  a <- lrt(m0, m)
+  list(treatment = tr, model = m, chisq = a[["chisq"]], df = a[["df"]], p = a[["p"]],
        emm = as.data.frame(summary(emmeans(m, ~dsf, type = "response"))) |> mutate(treatment = tr))
 })
 names(tsf_fits) <- c("Every Second", "Every Fourth")
+# Lacerates per container per day by day of the cycle; per polyp-day is a fifth of each (5 polyps, no fed deaths).
+cycle_means <- map_dfr(tsf_fits, "emm") |> mutate(per_polyp = response / 5)
+cycle_means
 dd <- rt1 |> filter(treatment == "Daily") |> mutate(dsf = factor(day %% 2))
 daily_ctrl <- lrt(nbglm(count ~ 1 + (1 | container), dd), nbglm(count ~ dsf + (1 | container), dd))
 cat("Entrainment LRT p: Every Second:", signif(tsf_fits[["Every Second"]]$p, 3),
     "| Every Fourth:", signif(tsf_fits[["Every Fourth"]]$p, 3),
     sprintf("| Daily control: chi2(%d) = %.2f, p = %.3f\n", daily_ctrl[["df"]], daily_ctrl[["chisq"]], daily_ctrl[["p"]]))
 stopifnot(round(daily_ctrl[["chisq"]], 2) == 0.90, round(daily_ctrl[["p"]], 3) == 0.344)
+stopifnot(round(tsf_fits[["Every Second"]]$chisq, 1) == 15.9, round(tsf_fits[["Every Fourth"]]$chisq, 1) == 125.1,
+          tsf_fits[["Every Second"]]$p < 0.001, tsf_fits[["Every Fourth"]]$p < 0.001)
+cm <- cycle_means |> group_by(treatment) |> summarize(lo = round(min(per_polyp), 2), hi = round(max(per_polyp), 2))
+stopifnot(cm$lo[cm$treatment == "Every Fourth"] == 0.04, cm$hi[cm$treatment == "Every Fourth"] == 0.37,
+          cm$lo[cm$treatment == "Every Second"] == 0.17, cm$hi[cm$treatment == "Every Second"] == 0.29)
 ```
 
 ### Autocorrelation robustness
@@ -187,6 +264,8 @@ ar1_daily <- ar1_pair(ar1_dat("Daily", 2L))
 cat(sprintf("AR1-corrected entrainment LRT: Every Second: chi2(%d)=%.1f | Every Fourth: chi2(%d)=%.1f | Daily control p=%.2f\n",
             ar1_fits[["Every Second"]]$df, ar1_fits[["Every Second"]]$chisq,
             ar1_fits[["Every Fourth"]]$df, ar1_fits[["Every Fourth"]]$chisq, ar1_daily$p))
+stopifnot(ar1_fits[["Every Second"]]$pdHess, ar1_fits[["Every Fourth"]]$pdHess,
+          round(ar1_fits[["Every Second"]]$chisq, 1) == 17.1, round(ar1_fits[["Every Fourth"]]$chisq, 1) == 124.5)
 ```
 
 ### Four-day pattern under daily feeding
@@ -341,6 +420,21 @@ stopifnot(round(g2_anc["trial2_trt", "F value"], 1) == 42.9, g2_anc["trial2_trt"
           round(pcor(g2sl), 2) == -0.73, all(round(pcor_ci, 2) == c(-0.86, -0.58)))
 ```
 
+```{r ana-trial2-start-size}
+# The 30 previously fed containers at the start of each trial: their first-trial starting PDSA (bootstrapped within
+# first-trial schedule) and their second-trial starting PDSA (bootstrapped within second-trial schedule).
+init_t1_fed <- g_slopes |> filter(treatment != "Unfed")
+init_t1_ci <- pci(boot_within(init_t1_fed, treatment, function(d) mean(d$init)))
+init_t2_ci <- pci(boot_within(g2sl, trial2_trt, function(d) mean(d$init)))
+cat(sprintf("Starting PDSA: first trial %.2f (95%% CI %.2f to %.2f), second trial %.2f (%.2f to %.2f); ratio %.2f\n",
+            mean(init_t1_fed$init), init_t1_ci[1], init_t1_ci[2], mean(g2sl$init), init_t2_ci[1], init_t2_ci[2],
+            mean(g2sl$init) / mean(init_t1_fed$init)))
+stopifnot(nrow(init_t1_fed) == 30, nrow(g2sl) == 30,
+          round(mean(init_t1_fed$init), 2) == 1.12, all(round(init_t1_ci, 2) == c(1.06, 1.18)),
+          round(mean(g2sl$init), 2) == 3.21, all(round(init_t2_ci, 2) == c(2.89, 3.52)),
+          round(mean(g2sl$init) / mean(init_t1_fed$init), 1) == 2.9)
+```
+
 ## Second trial: laceration
 
 ```{r ana-trial2-laceration}
@@ -396,6 +490,66 @@ vs_daily <- grepl("^Daily", cur_pairs$contrast)
 stopifnot(round(max(cur_pairs$p.value[vs_daily]), 3) <= 0.007, round(min(cur_pairs$p.value[!vs_daily]), 3) >= 0.231)
 ```
 
+```{r ana-trial2-history-size}
+# Feeding history and starting size, each tested alone and after the other (current schedule in every model).
+hist_alone <- lrt(nbglm(total ~ trial2_trt, tot2), nbglm(total ~ trial2_trt + trial1_trt, tot2))
+size_after_hist <- lrt(nbglm(total ~ trial2_trt + trial1_trt, tot2), nbglm(total ~ trial2_trt + trial1_trt + init, tot2))
+init_by_hist <- g2sl |> group_by(trial1_trt) |> summarize(init = mean(init))
+init_by_hist
+cat(sprintf("History alone: chi2(%d) = %.2f, p = %.3f | starting size after history: chi2(%d) = %.2f, p = %.3f\n",
+            hist_alone[["df"]], hist_alone[["chisq"]], hist_alone[["p"]],
+            size_after_hist[["df"]], size_after_hist[["chisq"]], size_after_hist[["p"]]))
+stopifnot(round(hist_alone[["chisq"]], 2) == 13.43, round(hist_alone[["p"]], 3) == 0.001,
+          round(size_after_hist[["chisq"]], 2) == 1.88, round(size_after_hist[["p"]], 3) == 0.170,
+          all(round(init_by_hist$init, 2) == c(3.90, 3.58, 2.14)))
+```
+
+## Second trial: laceration by half
+
+```{r ana-halves-trial2}
+# The halves comparison for the previously fed containers (no deaths, so 5 polyps per day). Half counts here are
+# underdispersed relative to Poisson (Pearson dispersion below 1, checked below), so these models are Poisson GLMMs
+# with a random intercept for each container.
+halves2 <- rt2 |> filter(trial1_trt != "Unfed") |> mutate(period = factor(if_else(day <= 17, "H1", "H2"))) |>
+  group_by(container, trial1_trt, trial2_trt, period) |> summarize(count = sum(count), pd = 5 * n(), .groups = "drop") |>
+  mutate(container = factor(container), trial1_trt = droplevels(trial1_trt))
+pglmm <- function(f, d) glmmTMB(f, family = poisson, data = d)
+dispersion <- function(m) sum(residuals(m, type = "pearson")^2) / df.residual(m)
+m_half2 <- pglmm(count ~ trial2_trt * period + offset(log(pd)) + (1 | container), halves2)
+half2_int <- lrt(pglmm(count ~ trial2_trt + period + offset(log(pd)) + (1 | container), halves2), m_half2)
+
+# Under daily feeding: containers kept on daily feeding against those moved to it, and the first trial's daily-fed
+# containers against the second trial's.
+d2h <- halves2 |> filter(trial2_trt == "Daily") |> mutate(kept = factor(if_else(trial1_trt == "Daily", "kept", "moved")))
+kept_int <- lrt(pglmm(count ~ kept + period + offset(log(pd)) + (1 | container), d2h),
+                pglmm(count ~ kept * period + offset(log(pd)) + (1 | container), d2h))
+daily_both <- bind_rows(
+  halves1 |> filter(treatment == "Daily") |> transmute(container = paste0("t1-", container), period, count, pd, trial = "first"),
+  d2h |> transmute(container = paste0("t2-", container), period, count, pd, trial = "second")) |>
+  mutate(across(c(container, trial), factor))
+m_trial <- pglmm(count ~ trial * period + offset(log(pd)) + (1 | container), daily_both)
+trial_int <- lrt(pglmm(count ~ trial + period + offset(log(pd)) + (1 | container), daily_both), m_trial)
+
+# Second-trial daily rates by half, and their ratio bootstrapped over the nine daily containers.
+d2h |> group_by(period) |> summarize(rate = 100 * sum(count) / sum(pd))
+d2w <- d2h |> pivot_wider(id_cols = container, names_from = period, values_from = c(count, pd))
+daily_rr2 <- function(d) (sum(d$count_H2) / sum(d$pd_H2)) / (sum(d$count_H1) / sum(d$pd_H1))
+daily_rr2_ci <- pci(boot_within(d2w, NULL, daily_rr2))
+cat(sprintf("Dispersion: all schedules %.2f, daily by trial %.2f\nSchedule x period chi2(%d) = %.2f, p = %.3f | kept vs moved x period chi2(%d) = %.2f, p = %.3f | trial x period chi2(%d) = %.2f, p = %.2g\nDaily second/first half %.2f (95%% CI %.2f to %.2f)\n",
+            dispersion(m_half2), dispersion(m_trial), half2_int[["df"]], half2_int[["chisq"]], half2_int[["p"]],
+            kept_int[["df"]], kept_int[["chisq"]], kept_int[["p"]], trial_int[["df"]], trial_int[["chisq"]], trial_int[["p"]],
+            daily_rr2(d2w), daily_rr2_ci[1], daily_rr2_ci[2]))
+```
+
+```{r ana-halves-trial2-validation}
+stopifnot(dispersion(m_half2) < 1, dispersion(m_trial) < 1,
+          all(table(distinct(d2h, container, kept)$kept) == c(3, 6)),          # 3 kept on daily, 6 moved to it
+          round(kept_int[["chisq"]], 2) == 0.60, round(kept_int[["p"]], 3) == 0.437,
+          round(trial_int[["chisq"]], 2) == 23.45, trial_int[["p"]] < 0.001)
+r2h <- d2h |> group_by(period) |> summarize(rate = round(100 * sum(count) / sum(pd), 1))
+stopifnot(all(r2h$rate == c(17.9, 16.9)), round(daily_rr2(d2w), 2) == 0.94, all(round(daily_rr2_ci, 2) == c(0.76, 1.18)))
+```
+
 ## Second trial: feeding history
 
 ```{r ana-trial2-history}
@@ -411,7 +565,7 @@ conv <- map_dfr(c("Every Second", "Every Fourth"), function(tr2) {
   m <- nbglm(count ~ dsf + (1 | container), d)
   a_cyc  <- lrt(nbglm(count ~ 1 + (1 | container), d), m)
   a_hist <- lrt(m, nbglm(count ~ dsf * trial1_trt + (1 | container), d))
-  tibble(trial2 = tr2, cycle_p = a_cyc[["p"]],
+  tibble(trial2 = tr2, cycle_chisq = a_cyc[["chisq"]], cycle_df = a_cyc[["df"]], cycle_p = a_cyc[["p"]],
          history_chisq = a_hist[["chisq"]], history_df = a_hist[["df"]], history_p = a_hist[["p"]])
 })
 history <- tibble(test = c("history main effect", "history x current schedule",
@@ -424,7 +578,8 @@ conv; history
 ```
 
 ```{r ana-trial2-history-validation}
-stopifnot(all(conv$cycle_p < 0.001))                                    # period tracks the current schedule
+stopifnot(all(conv$cycle_p < 0.001),                                    # period tracks the current schedule
+          all(round(conv$cycle_chisq, 1) == c(59.3, 112.1)), all(conv$cycle_df == c(1, 3)))
 h <- history |> mutate(chisq = round(chisq, 2), p = round(p, 3), holm = round(holm, 3))
 stopifnot(all(h$chisq == c(2.86, 11.39, 2.76, 16.95)), all(h$df == c(2, 6, 4, 8)),
           all(h$p == c(0.240, 0.077, 0.599, 0.031)), all(h$holm == c(0.479, 0.231, 0.599, 0.122)))
